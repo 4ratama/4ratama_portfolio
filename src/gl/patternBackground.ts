@@ -43,12 +43,16 @@ uniform float uTime;        // seconds, frozen while paused
 uniform int uType;
 uniform vec3 uBg;
 uniform vec3 uFg;
+uniform vec2 uMouse;        // lens centre in section CSS px
+uniform float uLens;        // 0..1, how present the lens is
 
 const float AMPLITUDE = 4.0;       // max distortion in CSS px
 const float NOISE_SCALE = 0.006;
 const float SPEED = 0.12;
 const float EDGE_STILL = 0.02;     // no distortion within 2% of the section edge
 const float EDGE_RAMP = 0.10;      // then it ramps up over 10%
+const float LENS_RADIUS = 140.0;   // CSS px
+const float LENS_STRENGTH = 0.45;
 
 float hash(vec2 p) {
   p = fract(p * vec2(123.34, 456.21));
@@ -86,6 +90,11 @@ void main() {
     noise(p * NOISE_SCALE + vec2(17.3, t))
   );
   vec2 q = p + offset * AMPLITUDE * strength;
+
+  // Mouse lens: sample closer to the centre, so the pattern bulges outward around the pointer.
+  vec2 toMouse = p - uMouse;
+  float bulge = 1.0 - smoothstep(0.0, LENS_RADIUS, length(toMouse));
+  q -= toMouse * bulge * bulge * LENS_STRENGTH * uLens;
 
   float a = 0.0;
   if (uType == 0) {
@@ -130,6 +139,12 @@ function hasWebGL(): boolean {
 // Time is shared, so every section wobbles in step.
 const clock = { time: 0 };
 
+// Mouse lens (SPEC.md 6.1.1): only with a real mouse. Position in client px, eased toward the
+// pointer; `presence` fades the lens in and out as the pointer enters and leaves the window.
+const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+const EASE = 0.12;
+const lens = { x: 0, y: 0, tx: 0, ty: 0, presence: 0, target: 0 };
+
 interface Layer {
   render(): void;
   resize(): void;
@@ -153,6 +168,8 @@ function createLayer(section: HTMLElement, pattern: PatternType): Layer {
     uType: { value: typeId[pattern] },
     uBg: { value: cssColor(bg) },
     uFg: { value: cssColor(fg) },
+    uMouse: { value: [-9999, -9999] },
+    uLens: { value: 0 },
   };
   const material = new ShaderMaterial({ uniforms, vertexShader, fragmentShader, depthTest: false, depthWrite: false });
   const geometry = new PlaneGeometry(2, 2);
@@ -175,6 +192,9 @@ function createLayer(section: HTMLElement, pattern: PatternType): Layer {
     },
     render() {
       uniforms.uTime.value = clock.time;
+      const rect = section.getBoundingClientRect();
+      uniforms.uMouse.value = [lens.x - rect.left, lens.y - rect.top];
+      uniforms.uLens.value = lens.presence;
       renderer.render(scene, camera);
       canvas.style.visibility = '';
     },
@@ -233,11 +253,38 @@ export function createPatternBackground(): boolean {
     resize.observe(section);
   });
 
-  // While paused the last frame simply stays; nothing needs redrawing on scroll any more.
+  if (finePointer) {
+    window.addEventListener(
+      'pointermove',
+      (event) => {
+        lens.tx = event.clientX;
+        lens.ty = event.clientY;
+        if (lens.target === 0) {
+          // Appear where the pointer is instead of sliding in from the last spot.
+          lens.x = lens.tx;
+          lens.y = lens.ty;
+        }
+        lens.target = 1;
+      },
+      { passive: true },
+    );
+    document.documentElement.addEventListener('pointerleave', () => (lens.target = 0));
+  }
+
+  // While paused the noise stops, but the lens still follows the mouse (it is the visitor's own
+  // movement). With nothing moving, the last frame simply stays.
   gsap.ticker.add((_time, deltaMs) => {
-    if (document.hidden || !motion.isPlaying()) return;
-    clock.time += deltaMs / 1000;
-    onScreen.forEach((section) => layers.get(section)?.render());
+    if (document.hidden) return;
+    const k = Math.min(1, EASE * (deltaMs / 16.7));
+    const lensMoving =
+      finePointer &&
+      (Math.abs(lens.tx - lens.x) > 0.3 || Math.abs(lens.ty - lens.y) > 0.3 || Math.abs(lens.target - lens.presence) > 0.01);
+    lens.x += (lens.tx - lens.x) * k;
+    lens.y += (lens.ty - lens.y) * k;
+    lens.presence += (lens.target - lens.presence) * k * 0.6;
+    const playing = motion.isPlaying();
+    if (playing) clock.time += deltaMs / 1000;
+    if (playing || lensMoving) onScreen.forEach((section) => layers.get(section)?.render());
   });
 
   return true;
