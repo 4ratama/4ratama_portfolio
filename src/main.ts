@@ -4,6 +4,7 @@ import './styles/base.css';
 import './styles/sections.css';
 import './styles/collage.css';
 import './styles/loader.css';
+import './styles/motion.css';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { createLoader } from './loader';
 import { layers } from './hero/layers';
@@ -11,6 +12,13 @@ import { content, type Lang, type SectionId, type Text } from './content';
 import { renderCollage } from './collage';
 import { el, type Child } from './dom';
 import { initReveal } from './scroll/reveal';
+import { initParallax } from './scroll/parallax';
+import { createMotionControl } from './motion/control';
+import { initGlitch } from './motion/glitch';
+import { initIdle } from './motion/idle';
+import { initScramble } from './motion/scramble';
+import { reducedMotion } from './motion/state';
+import type { PatternType } from './gl/patternBackground';
 
 // Language switching comes in stage 6 (SPEC.md 6.5).
 const lang: Lang = 'ja';
@@ -20,13 +28,20 @@ const t = (text: Text) => text[lang];
 const order: SectionId[] = ['about', 'strengths', 'history', 'works', 'contact'];
 
 // Background per section (SPEC.md 4.1.1). `dark` switches outline text to white.
-const backgrounds: Record<SectionId, { className: string; dark: boolean }> = {
-  about: { className: 'pattern-dots', dark: true },
-  strengths: { className: 'pattern-grid', dark: false },
+// `gl` is the shader pattern that replaces the CSS one when WebGL runs (SPEC.md 6.1.1).
+const backgrounds: Record<SectionId, { className: string; dark: boolean; gl?: PatternType }> = {
+  about: { className: 'pattern-dots', dark: true, gl: 'dots' },
+  strengths: { className: 'pattern-grid', dark: false, gl: 'grid' },
   history: { className: 'pattern-ruled', dark: false },
-  works: { className: 'pattern-stripe', dark: true },
+  works: { className: 'pattern-stripe', dark: true, gl: 'stripe' },
   contact: { className: '', dark: true },
 };
+
+// Parallax depth of the big outline words: they sit at the back (SPEC.md 6.1.6).
+function setDepth(node: HTMLElement, depth: number): void {
+  node.dataset.depth = String(depth);
+  node.style.setProperty('--depth', String(depth));
+}
 
 function label(id: SectionId): HTMLElement {
   const no = String(order.indexOf(id) + 1).padStart(2, '0');
@@ -34,11 +49,12 @@ function label(id: SectionId): HTMLElement {
 }
 
 function section(id: SectionId, children: Child[]): HTMLElement {
-  const { className, dark } = backgrounds[id];
+  const { className, dark, gl } = backgrounds[id];
   const outline = el('span', `outline-text section__outline${dark ? ' outline-text--white' : ''}`, [
     content.sections[id].title.toUpperCase(),
   ]);
   outline.setAttribute('aria-hidden', 'true');
+  setDepth(outline, -1);
 
   const pieces = content.collage[id];
   const collage = pieces.length > 0 ? [renderCollage(pieces)] : [];
@@ -49,6 +65,7 @@ function section(id: SectionId, children: Child[]): HTMLElement {
   ]);
   node.id = id;
   node.dataset.pasteGroup = '';
+  if (gl) node.dataset.glPattern = gl;
   node.setAttribute('aria-labelledby', `${id}-heading`);
   return node;
 }
@@ -80,6 +97,7 @@ function renderHeader(): void {
     el('div', 'site-header__ticket label', [
       el('span', '', [content.meta.ticketNo]),
       el('span', '', [`Date ${__BUILD_DATE__}`]),
+      createMotionControl(t(content.motion.toggle)),
     ]),
     el('nav', 'site-header__nav', [el('ul', '', links)]),
   );
@@ -93,6 +111,7 @@ function renderHero(): HTMLElement {
     hero.words.map((word) => el('span', 'outline-text', [word])),
   );
   words.setAttribute('aria-hidden', 'true');
+  setDepth(words, -0.6);
 
   // The Three.js diorama is mounted here (src/hero/diorama.ts).
   const stage = el('div', 'hero__stage');
@@ -109,11 +128,13 @@ function renderHero(): HTMLElement {
     ...corners,
   ]);
   node.id = 'hero';
+  node.dataset.glPattern = 'grid';
   return node;
 }
 
 function renderBand(): HTMLElement {
-  const node = el('div', 'band', [content.band.repeat(4)]);
+  // Two identical halves, so sliding by half the width loops seamlessly (SPEC.md 6.1.5).
+  const node = el('div', 'band', [el('span', 'band__track', [content.band.repeat(8)])]);
   node.setAttribute('aria-hidden', 'true');
   return node;
 }
@@ -229,9 +250,18 @@ document
   .append(renderHero(), ...order.flatMap((id) => [renderBand(), renderers[id]()]));
 renderFooter();
 initReveal();
+initParallax();
+initIdle();
+initGlitch();
+
+// Animated backgrounds need motion; otherwise the CSS patterns stay (SPEC.md 6.1.1).
+if (!reducedMotion) {
+  void import('./gl/patternBackground')
+    .then(({ createPatternBackground }) => createPatternBackground())
+    .catch((error: unknown) => console.error(error));
+}
 
 // Loading and the diorama run in both motion modes; reduced motion only drops the animation.
-const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 // Items: three.js + fonts + every diorama layer.
 const loader = createLoader({ reducedMotion, expectedItems: layers.length + 2 });
 
@@ -247,5 +277,7 @@ const diorama = loader.track(
 void Promise.all([diorama, loader.done]).then(([hero]) => {
   // Scrolling was locked while loading, so positions may need recalculating.
   ScrollTrigger.refresh();
+  // The opening has finished by now (loader.done), so the diorama comes in after it (SPEC.md 6.1.2).
   hero.start();
+  initScramble();
 }).catch((error: unknown) => console.error(error));

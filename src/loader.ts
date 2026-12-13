@@ -5,10 +5,10 @@ import { LoadingManager } from 'three/src/loaders/LoadingManager.js';
 import { content } from './content';
 import { el } from './dom';
 import { layerName } from './hero/layers';
+import { playOpening, showFrame } from './motion/opening';
 
 const VISITED_KEY = 'visited';
 const MIN_DURATION_MS = 1200;
-const FADE_MS = 400;
 // Pseudo URLs for work that is not a file load but still counts as one item.
 const ITEM_PREFIX = 'item://';
 
@@ -94,9 +94,13 @@ export function createLoader({ reducedMotion, expectedItems }: Options): Loader 
     writeVisited();
     document.documentElement.classList.remove('is-loading');
 
-    if (!reducedMotion) {
-      root.classList.add('is-done');
-      await wait(FADE_MS);
+    if (reducedMotion) {
+      showFrame();
+    } else {
+      // The receipt becomes the page frame (SPEC.md 6.1.2), so hide it before the frame takes over.
+      const from = receipt.getBoundingClientRect();
+      receipt.style.visibility = 'hidden';
+      await playOpening(from, root);
     }
     root.remove();
     resolveDone();

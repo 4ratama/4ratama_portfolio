@@ -100,11 +100,6 @@
   .loader--printing .loader__line {
     animation: loader-print 0.18s steps(3) both;
   }
-
-  .loader.is-done {
-    opacity: 0;
-    transition: opacity 0.4s ease;
-  }
 }
 
 @keyframes loader-print {

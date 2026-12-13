@@ -29,7 +29,10 @@ npm run preview
 - `src/loader.ts` … ローディング（`LoadingManager` の読み込み率、レシートの印字）
 - `public/assets/diorama/` … ジオラマの層。段階5までは仮の SVG（`diorama-XX-*.svg`）。実素材は同じ名前の `.webp` に置き換え、`src/hero/layers.ts` の拡張子を変える
 - `src/hero/` … ジオラマ（`diorama.ts` / `tilt.ts` / `interact.ts`）
-- `src/scroll/` … スクロール演出（`heroZoom.ts` / `reveal.ts`）
+- `src/scroll/` … スクロール演出（`heroZoom.ts` / `reveal.ts` / `parallax.ts`）
+- `src/motion/` … 追加の動き（SPEC.md 6.1）。`state.ts` は再生・一時停止の状態（`<html data-motion>`）、`control.ts` はヘッダーのボタンとストップウォッチ、`opening.ts` はオープニングと外枠、`scramble.ts` / `idle.ts` / `glitch.ts`
+- `src/gl/patternBackground.ts` … 背景の模様のシェーダー（固定キャンバス1枚。WebGL のコンテキストはジオラマと合わせて2つまで）
+- `src/styles/motion.css` … 6.1 の動きのスタイル
 - `src/content.ts` … 文章データ（日・英）とコラージュの紙片の配置
 - `src/collage.ts` … コラージュの紙片（ポラロイド・ポスター片・ステッカー・チケット）の生成
 - `src/dom.ts` … DOM 生成の小さなヘルパー
@@ -43,6 +46,7 @@ npm run preview
 - 文章は `content.ts` に置き、コンポーネントに直接書かない。
 - 素材のファイル名は小文字の英数字とハイフンのみ（例: `diorama-01-back-paper.webp`）。
 - `prefers-reduced-motion` への対応を、動きを追加するたびに入れる。
+- 自動で動き続ける演出は、`canAnimate()`（`src/motion/state.ts`）か CSS の `[data-motion='playing']` で、一時停止に従わせる。
 - 仕様を変えるときは、先に `SPEC.md` を更新してから実装する。
 - ブランチを切って作業し、PR を作る。main へ直接 push しない（例外はリポジトリ作成直後の初回コミット1回のみ。SPEC.md 9.2）。
 - コード内コメントとコミットメッセージは英語。
