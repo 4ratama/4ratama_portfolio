@@ -5,6 +5,7 @@ import './styles/sections.css';
 import './styles/collage.css';
 import './styles/loader.css';
 import './styles/motion.css';
+import './styles/frames.css';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { createLoader } from './loader';
 import { layers } from './hero/layers';
@@ -23,6 +24,9 @@ import { initScan } from './motion/scan';
 import { initStickerPush } from './motion/stickerPush';
 import { initTyping, prepareTyping } from './motion/typing';
 import { initVideos } from './motion/video';
+import { initFrames } from './motion/frames';
+import { initViewfinder } from './motion/viewfinder';
+import { camName, cctvFrame, filmStrip, scopeFrame } from './frames';
 import { createToc, initToc } from './motion/toc';
 import { reducedMotion } from './motion/state';
 import type { PatternType } from './gl/patternBackground';
@@ -79,14 +83,6 @@ function section(id: SectionId, children: Child[]): HTMLElement {
   return node;
 }
 
-// Body text sheet. It is pasted like the other pieces but ends untilted (SPEC.md 4.3).
-function sheet(children: Child[]): HTMLElement {
-  const tape = el('span', 'tape');
-  tape.setAttribute('aria-hidden', 'true');
-  const node = el('div', 'sheet', [...children, tape]);
-  node.dataset.paste = '';
-  return node;
-}
 
 function heading(id: SectionId): HTMLElement {
   // Typed in when it comes into view (SPEC.md 6.2.1).
@@ -151,8 +147,9 @@ function renderBand(): HTMLElement {
 
 function renderAbout(): HTMLElement {
   const { about } = content.sections;
+  // Seen through a telephoto scope (SPEC.md 6.3).
   return section('about', [
-    sheet([
+    scopeFrame([
       label('about'),
       heading('about'),
       el('p', 'about__catch', [t(about.catch)]),
@@ -163,27 +160,34 @@ function renderAbout(): HTMLElement {
 
 function renderStrengths(): HTMLElement {
   const { strengths } = content.sections;
+  // Each strength is one security camera feed on a monitor wall (SPEC.md 6.3).
   const items = strengths.items.map((item, i) =>
-    el('li', 'strengths__item', [
-      el('p', 'label', [String(i + 1).padStart(2, '0')]),
-      el('h3', 'strengths__title', [item.heading]),
-      el('p', '', [t(item.description)]),
-      el('p', 'strengths__basis label', [t(item.basis)]),
-    ]),
+    cctvFrame(
+      camName(i + 1),
+      [
+        el('h3', 'strengths__title', [item.heading]),
+        el('p', '', [t(item.description)]),
+        el('p', 'strengths__basis label', [t(item.basis)]),
+      ],
+      'li',
+      'strengths__item',
+    ),
   );
   return section('strengths', [
-    sheet([label('strengths'), heading('strengths'), el('ol', 'strengths__list', items)]),
+    el('div', 'monitor', [label('strengths'), heading('strengths'), el('ol', 'strengths__list', items)]),
   ]);
 }
 
 function renderHistory(): HTMLElement {
   const { history } = content.sections;
+  // A vertical film strip: a title frame, then one frame per event (SPEC.md 6.3).
   const items = history.items.map((item) =>
     el('li', 'history__item', [el('span', 'label', [item.date]), el('span', '', [t(item.text)])]),
   );
-  return section('history', [
-    sheet([label('history'), heading('history'), el('ul', 'history__list', items)]),
-  ]);
+  const title = el('li', 'history__title', [label('history'), heading('history')]);
+  const film = filmStrip([title, ...items], false, 'ol', 'history__list');
+  film.dataset.paste = '';
+  return section('history', [film]);
 }
 
 function renderWorks(): HTMLElement {
@@ -195,10 +199,8 @@ function renderWorks(): HTMLElement {
     if (event.target === dialog) dialog.close();
   });
 
-  // Card tilts alternate within ±2–8 degrees (SPEC.md 6).
-  const tilts = [-3, 2, -2];
-
-  const cards = works.items.map((item, i) => {
+  // Works are frames of a film strip, so they stay straight and untaped (SPEC.md 6.3).
+  const cards = works.items.map((item) => {
     const card = el('button', 'works__card', [
       el('div', 'works__thumb scan', [dashedCross()]),
       el('p', 'label', [item.title]),
@@ -212,15 +214,12 @@ function renderWorks(): HTMLElement {
       dialog.showModal();
     });
 
-    const tape = el('span', 'tape');
-    tape.setAttribute('aria-hidden', 'true');
-    const piece = el('li', 'works__item', [card, tape]);
-    piece.style.setProperty('--tilt', `${tilts[i % tilts.length]}deg`);
+    const piece = el('li', 'works__item', [card]);
     piece.dataset.paste = '';
     return piece;
   });
 
-  return section('works', [label('works'), heading('works'), el('ul', 'works__list', cards), dialog]);
+  return section('works', [label('works'), heading('works'), filmStrip(cards, true, 'ul', 'works__list'), dialog]);
 }
 
 function renderContact(): HTMLElement {
@@ -230,11 +229,15 @@ function renderContact(): HTMLElement {
     a.setAttribute('href', link.href);
     return el('li', '', [a]);
   });
+  // A live security camera feed (SPEC.md 6.3).
+  const { cctv } = content.frames;
   return section('contact', [
-    label('contact'),
-    heading('contact'),
-    el('p', '', [t(contact.lead)]),
-    el('ul', 'contact__links', links),
+    cctvFrame(`${camName(5)} — ${cctv.live}`, [
+      label('contact'),
+      heading('contact'),
+      el('p', '', [t(contact.lead)]),
+      el('ul', 'contact__links', links),
+    ], 'div', 'cctv--live'),
   ]);
 }
 
@@ -273,6 +276,9 @@ initParallax();
 initIdle();
 initGlitch();
 initScan();
+// The viewfinder adds a camera clock, so it comes before initFrames() starts the clocks.
+initViewfinder(order);
+initFrames();
 initVideos();
 initStickerPush();
 initNavCurrent();

@@ -1,0 +1,484 @@
+/* Section frames (SPEC.md 6.3): telephoto scope, security cameras and film.
+   Marks and readouts stay in the margins; body text sits on ink or paper-light only. */
+
+.frame,
+.monitor,
+.film,
+.cctv--live {
+  position: relative;
+  z-index: 1;
+}
+
+/* =====================================================================
+   Telephoto scope (About)
+   ===================================================================== */
+.frame--scope {
+  max-width: 560px;
+  padding: var(--space-6) var(--space-5);
+  overflow: hidden;
+  background: var(--color-paper-light);
+  border: var(--line);
+}
+
+/* Dark lens rim: an ellipse with radii of 62% of the frame darkens only the corners.
+   With the frame padding, the text box stays inside the ellipse on phones and PCs. */
+.scope__vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 62% 62% at 50% 50%, transparent 99%, var(--color-ink) 100%);
+  pointer-events: none;
+}
+
+.scope__marks {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.scope__marks line {
+  stroke: var(--color-ink);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.scope__readout,
+.scope__focus {
+  position: absolute;
+  padding: 0 4px;
+  background: var(--color-ink);
+  color: var(--color-paper-light);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+}
+
+.scope__readout--1 { top: var(--space-2); left: var(--space-3); }
+.scope__readout--2 { top: var(--space-2); right: var(--space-3); }
+.scope__readout--3 { bottom: var(--space-2); left: var(--space-3); }
+
+.scope__focus {
+  bottom: var(--space-2);
+  right: var(--space-3);
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+}
+
+.scope__focus::before {
+  content: '';
+  width: 0.7em;
+  height: 0.7em;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+}
+
+.frame--scope.is-focused .scope__focus {
+  color: var(--color-lime);
+}
+
+.frame--scope.is-focused .scope__focus::before {
+  background: currentColor;
+}
+
+.frame__body {
+  position: relative;
+}
+
+/* Focus pull: the lens rim settles and the text comes into focus (once) */
+@media (prefers-reduced-motion: no-preference) {
+  .scope__vignette,
+  .frame__body {
+    transition:
+      transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1),
+      filter 0.8s ease,
+      opacity 0.8s ease;
+  }
+
+  .frame--scope.is-unfocused .scope__vignette {
+    transform: scale(1.25);
+  }
+
+  .frame--scope.is-unfocused .frame__body {
+    filter: blur(6px);
+    opacity: 0.5;
+  }
+}
+
+/* =====================================================================
+   Security cameras (Strengths monitor wall, Contact live feed)
+   ===================================================================== */
+.monitor {
+  max-width: 560px;
+  padding: var(--space-4);
+  background: var(--color-ink);
+  color: var(--color-paper-light);
+  border: var(--line);
+}
+
+.strengths__list {
+  display: grid;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+/* Overrides the dashed list rows from sections.css */
+.strengths__item,
+.strengths__item:last-child {
+  padding: var(--space-6) var(--space-4) var(--space-5);
+  border: 1px solid var(--color-grid);
+}
+
+.cctv {
+  position: relative;
+  overflow: hidden;
+  background: var(--color-ink);
+  color: var(--color-paper-light);
+}
+
+/* Faint scan lines over the feed */
+.cctv::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(var(--color-paper-light) 0 1px, transparent 1px 4px);
+  opacity: 0.05;
+  pointer-events: none;
+}
+
+.cctv__body {
+  position: relative;
+}
+
+.cctv__bar {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-3);
+  right: var(--space-3);
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+}
+
+.cctv__rec {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+}
+
+.cctv__dot {
+  width: 0.7em;
+  height: 0.7em;
+  border-radius: 50%;
+  background: var(--color-pink);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-motion='playing'] .cctv__dot {
+    animation: colon-tick 1s step-end infinite;
+  }
+}
+
+.cctv__time {
+  position: absolute;
+  right: var(--space-3);
+  bottom: var(--space-2);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Viewfinder corner brackets */
+.cctv__corner {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border: 0 solid var(--color-lime);
+  pointer-events: none;
+}
+
+.cctv__corner--tl { top: 6px; left: 6px; border-top-width: 2px; border-left-width: 2px; }
+.cctv__corner--tr { top: 6px; right: 6px; border-top-width: 2px; border-right-width: 2px; }
+.cctv__corner--bl { bottom: 6px; left: 6px; border-bottom-width: 2px; border-left-width: 2px; }
+.cctv__corner--br { bottom: 6px; right: 6px; border-bottom-width: 2px; border-right-width: 2px; }
+
+.strengths__basis {
+  color: var(--color-ink);
+}
+
+/* Contact: one large live feed */
+.cctv--live {
+  max-width: 720px;
+  padding: var(--space-6) var(--space-4) var(--space-6);
+  border: 1px solid var(--color-grid);
+}
+
+/* =====================================================================
+   Film strip (History vertical, Works horizontal on wide screens)
+   ===================================================================== */
+.film {
+  --hole: var(--color-paper-light);
+  position: relative;
+  display: grid;
+  gap: var(--space-3);
+  max-width: 560px;
+  /* Side margins hold the holes (8–18px) and the frame numbers / edge print (20–34px) */
+  padding: var(--space-3) 40px;
+  background: var(--color-ink);
+  list-style: none;
+}
+
+/* Sprocket holes down both sides: 10 x 12px every 24px */
+.film::before,
+.film::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 10px;
+  background-image: linear-gradient(to bottom, var(--hole) 0 12px, transparent 12px);
+  background-size: 10px 24px;
+  background-repeat: repeat-y;
+  pointer-events: none;
+}
+
+.film::before { left: 8px; }
+.film::after { right: 8px; }
+
+/* Edge print along the right margin */
+.film__edge {
+  position: absolute;
+  top: var(--space-4);
+  right: 22px;
+  color: var(--color-lime);
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  writing-mode: vertical-rl;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.film__frame {
+  position: relative;
+  padding: var(--space-4) var(--space-3);
+  background: var(--color-paper-light);
+  color: var(--color-ink);
+}
+
+/* Frame number in the left margin */
+.film__no {
+  position: absolute;
+  top: 0;
+  left: -20px;
+  color: var(--color-lime);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  writing-mode: vertical-rl;
+}
+
+/* History rows inside frames: no dashed rules */
+.history__list {
+  margin-top: 0;
+}
+
+.history__item {
+  border-bottom: none;
+}
+
+/* Works: frames hold the cards; straight, no tape */
+.works__list.film {
+  max-width: none;
+  margin-top: var(--space-5);
+}
+
+.works__list .film__frame {
+  padding: 0;
+  background: transparent;
+}
+
+.works__card {
+  height: 100%;
+  border: none;
+  background: var(--color-paper-light);
+}
+
+/* Wide screens: the works film runs sideways, holes along the top and bottom */
+@media (min-width: 768px) {
+  .film--horizontal {
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    padding: var(--space-6) var(--space-3);
+  }
+
+  .film--horizontal::before,
+  .film--horizontal::after {
+    top: auto;
+    bottom: auto;
+    left: 0;
+    right: 0;
+    width: auto;
+    height: 10px;
+    background-image: linear-gradient(to right, var(--hole) 0 12px, transparent 12px);
+    background-size: 24px 10px;
+    background-repeat: repeat-x;
+  }
+
+  .film--horizontal::before { top: 8px; }
+  .film--horizontal::after { bottom: 8px; }
+
+  .film--horizontal .film__edge {
+    top: 22px;
+    right: var(--space-3);
+    writing-mode: horizontal-tb;
+  }
+
+  .film--horizontal .film__no {
+    top: -34px;
+    left: 0;
+    writing-mode: horizontal-tb;
+  }
+}
+
+/* =====================================================================
+   6.3.1 Full-screen viewfinder. Edges only; the pointer passes through.
+   Above the sections, below the table of contents (90) and the header (100).
+   ===================================================================== */
+.viewfinder {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  pointer-events: none;
+}
+
+.vf {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  opacity: 0;
+}
+
+.viewfinder[data-mode='scope'] .vf--scope,
+.viewfinder[data-mode='cctv'] .vf--cctv,
+.viewfinder[data-mode='film'] .vf--film {
+  visibility: visible;
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .vf {
+    transition:
+      opacity 0.4s ease,
+      visibility 0.4s;
+  }
+}
+
+/* Small tag. Phones: bottom left, because the top of the screen is where headings sit and the
+   TOC is top right. PCs: top right, away from the TOC at the top left. */
+.vf__tag {
+  position: absolute;
+  bottom: var(--space-4);
+  left: var(--space-4);
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  padding: 2px 6px;
+  background: var(--color-ink);
+  color: var(--color-paper-light);
+  white-space: pre;
+}
+
+@media (min-width: 1024px) {
+  .vf__tag {
+    top: calc(var(--header-height) + var(--space-3));
+    bottom: auto;
+    left: auto;
+    right: var(--space-4);
+  }
+}
+
+/* Phones: the tag takes the bottom left, so the scope's bottom-left readout steps aside. */
+@media (max-width: 1023px) {
+  .vf__corner-text--bl {
+    display: none;
+  }
+}
+
+.vf__corner-text {
+  position: absolute;
+  bottom: var(--space-4);
+  padding: 2px 6px;
+  background: var(--color-ink);
+  color: var(--color-paper-light);
+  font-variant-numeric: tabular-nums;
+}
+
+.vf__corner-text--bl { left: var(--space-4); }
+.vf__corner-text--br { right: var(--space-4); }
+
+/* ---------- Scope ---------- */
+/* Radii of 64% darken only the outer corners of the screen. */
+.vf__vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 64% 64% at 50% 50%, transparent 99%, var(--color-ink) 100%);
+  opacity: 0.85;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .vf__vignette {
+    transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  /* Iris: the rim closes in from outside when the scope appears */
+  .viewfinder:not([data-mode='scope']) .vf__vignette {
+    transform: scale(1.4);
+  }
+}
+
+.vf__marks {
+  position: absolute;
+  inset: var(--space-3);
+  width: calc(100% - var(--space-3) * 2);
+  height: calc(100% - var(--space-3) * 2);
+}
+
+.vf__marks line {
+  stroke: var(--color-lime);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+/* ---------- Security camera ---------- */
+.vf__scanlines {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(var(--color-ink) 0 1px, transparent 1px 4px);
+  opacity: 0.05;
+}
+
+.vf__bracket {
+  position: absolute;
+  width: 32px;
+  height: 32px;
+  border: 0 solid var(--color-lime);
+}
+
+.vf__bracket--tl { top: calc(var(--header-height) + var(--space-2)); left: var(--space-3); border-top-width: 3px; border-left-width: 3px; }
+.vf__bracket--tr { top: calc(var(--header-height) + var(--space-2)); right: var(--space-3); border-top-width: 3px; border-right-width: 3px; }
+.vf__bracket--bl { bottom: var(--space-3); left: var(--space-3); border-bottom-width: 3px; border-left-width: 3px; }
+.vf__bracket--br { bottom: var(--space-3); right: var(--space-3); border-bottom-width: 3px; border-right-width: 3px; }
+
+/* ---------- Film ---------- */
+.vf__holes {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 8px;
+  background-image: linear-gradient(to bottom, var(--color-ink) 0 10px, transparent 10px);
+  background-size: 8px 20px;
+  background-repeat: repeat-y;
+  opacity: 0.85;
+}
+
+.vf__holes--left { left: 2px; }
+.vf__holes--right { right: 2px; }

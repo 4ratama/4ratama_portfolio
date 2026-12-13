@@ -6,6 +6,16 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 gsap.registerPlugin(ScrollTrigger);
 
+// Round trips of the line (top → bottom → top) while the photo crosses the screen (SPEC.md 6.2.3).
+// More than one keeps the line sweeping the whole photo even for a short scroll.
+const ROUND_TRIPS = 3;
+
+// 0 → 1 → 0 for each round trip.
+function sweep(progress: number): number {
+  const t = (progress * ROUND_TRIPS) % 1;
+  return t < 0.5 ? t * 2 : 2 - t * 2;
+}
+
 // The displaced band needs a copy of the image. Videos are not copied (decoding twice is costly).
 function addSlice(frame: HTMLElement): void {
   const image = frame.querySelector<HTMLImageElement>(':scope > img');
@@ -28,7 +38,7 @@ export function setupScan(frame: HTMLElement): void {
       trigger: frame,
       start: 'top bottom',
       end: 'bottom top',
-      onUpdate: ({ progress }) => frame.style.setProperty('--scan', progress.toFixed(4)),
+      onUpdate: ({ progress }) => frame.style.setProperty('--scan', sweep(progress).toFixed(4)),
     });
     return () => {
       trigger.kill();

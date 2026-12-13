@@ -37,6 +37,8 @@ function body(piece: Piece): HTMLElement[] {
     case 'poster':
       return [];
     case 'sticker':
+      // A vinyl record: grooves on the disc (CSS), text on the center label (SPEC.md 6.1.5).
+      return [el('span', 'record__label', [el('span', 'record__text label', [piece.text ?? ''])])];
     case 'ticket':
       return [el('span', 'label', [piece.text ?? ''])];
   }

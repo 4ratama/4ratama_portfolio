@@ -115,14 +115,64 @@
 }
 
 .piece--sticker {
+  position: relative;
   display: grid;
   place-items: center;
   width: 92px;
   height: 92px;
-  padding: var(--space-2);
-  background: var(--color-lime);
-  border: 3px solid var(--color-white);
   border-radius: 50%;
+  /* Vinyl record: fine grooves on an ink disc */
+  background: repeating-radial-gradient(circle at 50% 50%, var(--color-ink) 0 2.4px, var(--color-grid) 2.4px 3px);
+}
+
+/* Light catching the grooves */
+.piece--sticker::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 20deg,
+    transparent 0 30deg,
+    var(--color-paper-light) 45deg,
+    transparent 60deg 210deg,
+    var(--color-paper-light) 225deg,
+    transparent 240deg
+  );
+  opacity: 0.18;
+  pointer-events: none;
+}
+
+.record__label {
+  position: relative;
+  display: grid;
+  place-items: start center;
+  width: 56%;
+  aspect-ratio: 1;
+  padding-top: 18%;
+  border-radius: 50%;
+  background: var(--color-lime);
+  color: var(--color-ink);
+}
+
+/* Spindle hole */
+.record__label::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 5px;
+  height: 5px;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: var(--color-paper-light);
+}
+
+.record__text {
+  max-width: 90%;
+  font-size: 11px;
+  line-height: 1.1;
+  letter-spacing: 0.04em;
   text-align: center;
 }
 
@@ -135,10 +185,9 @@
   white-space: nowrap;
 }
 
-/* Sticker on the pink About uses ink so it does not vanish against lime neon */
-.about .piece--sticker {
-  background: var(--color-ink);
-  color: var(--color-white);
+/* Records keep the lime label everywhere; on the blue Works the label turns pink. */
+.works .record__label {
+  background: var(--color-pink);
 }
 
 @media (min-width: 1024px) {
