@@ -41,6 +41,8 @@ export interface HeroCollage {
   // Colour fields that fade out once the pieces are gone.
   backdrop: HTMLElement[];
   images: HTMLImageElement[];
+  // Board px needed for a piece at the top of the board to leave the screen at the bottom.
+  fallDistance(): number;
 }
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -155,7 +157,7 @@ export function renderHeroCollage(): HeroCollage {
         backdrop.push(node);
         break;
       case 'ground':
-        node = el('div', 'collage-ground', [el('div', 'collage-ground__line')]);
+        node = el('div', 'collage-ground', [el('div', 'collage-ground__line'), el('div', 'collage-ground__fill')]);
         backdrop.push(node);
         break;
       case 'flight':
@@ -211,16 +213,22 @@ export function renderHeroCollage(): HeroCollage {
   const root = el('div', 'hero-collage', [board]);
   root.setAttribute('aria-hidden', 'true');
 
-  // Cover the box: fill both width and height, crop what spills over, keep it centred.
+  // Fit the whole board in the box and centre it sideways. Nothing is cropped; the paper and the ground
+  // band continue past the board's edges to fill the rest (SPEC.md 5.2.1).
+  let scale = 1;
   const fit = () => {
     const { clientWidth: w, clientHeight: h } = root;
     if (w === 0 || h === 0) return;
-    const scale = Math.max(w / width, h / height);
-    board.style.transform = `translate(${(w - width * scale) / 2}px, ${(h - height * scale) / 2}px) scale(${scale})`;
+    scale = Math.min(w / width, h / height);
+    // Leftover height goes mostly above, as paper sky; a little stays below as ground.
+    board.style.transform = `translate(${(w - width * scale) / 2}px, ${(h - height * scale) * 0.7}px) scale(${scale})`;
   };
   new ResizeObserver(fit).observe(root);
 
-  return { root, pieces, backdrop, images };
+  // Screen height in board px, plus room for the tallest piece.
+  const fallDistance = () => root.clientHeight / scale + height;
+
+  return { root, pieces, backdrop, images, fallDistance };
 }
 
 // Resolves when the image has loaded or failed, so the loader can count it either way.
