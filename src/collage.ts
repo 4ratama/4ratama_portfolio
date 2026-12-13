@@ -1,8 +1,9 @@
 // Placeholder collage pieces built with CSS (stage 2). Real images replace them in stage 5.
 // Pieces sit on the section edges and never overlap the body sheet (SPEC.md 4.4).
-import { el } from './dom';
+import { dashedCross, el } from './dom';
+import { canAnimate } from './motion/state';
 
-export type PieceKind = 'polaroid' | 'poster' | 'sticker' | 'ticket';
+export type PieceKind = 'polaroid' | 'poster' | 'sticker' | 'ticket' | 'window';
 
 export interface Piece {
   kind: PieceKind;
@@ -11,6 +12,8 @@ export interface Piece {
   // Position class defined in collage.css.
   slot: string;
   text?: string;
+  // Body text of a window piece.
+  note?: string;
   tape?: boolean;
   // At most one neon piece per screen (SPEC.md 4.2).
   neon?: boolean;
@@ -25,7 +28,12 @@ function tape(): HTMLElement {
 function body(piece: Piece): HTMLElement[] {
   switch (piece.kind) {
     case 'polaroid':
-      return [el('span', 'polaroid__photo label', ['PHOTO']), el('span', 'polaroid__caption label', [piece.text ?? ''])];
+      return [
+        el('span', 'polaroid__photo scan label', [dashedCross(), 'PHOTO']),
+        el('span', 'polaroid__caption label', [piece.text ?? '']),
+      ];
+    case 'window':
+      return windowBody(piece);
     case 'poster':
       return [];
     case 'sticker':
@@ -39,10 +47,32 @@ const depthByKind: Record<PieceKind, number> = {
   poster: -0.5,
   polaroid: 0.5,
   ticket: 0.6,
+  window: 0.3,
   sticker: 1,
 };
 
 // The wrapper holds the slot position and the parallax; the piece inside is pasted (reveal.ts).
+// Window piece (SPEC.md 6.2.8): the × does not close it, the window just flickers.
+// Decorative only: hidden from screen readers and out of the tab order.
+const BLINK_MS = 500;
+
+function windowBody(piece: Piece): HTMLElement[] {
+  const close = el('button', 'window__close', ['×']) as HTMLButtonElement;
+  close.type = 'button';
+  close.tabIndex = -1;
+  close.addEventListener('click', () => {
+    if (!canAnimate()) return;
+    const frame = close.closest<HTMLElement>('.piece--window');
+    if (!frame) return;
+    frame.dataset.blink = 'true';
+    window.setTimeout(() => delete frame.dataset.blink, BLINK_MS);
+  });
+  return [
+    el('div', 'window__bar', [el('span', 'label', [piece.text ?? '']), close]),
+    el('p', 'window__body label', [piece.note ?? '']),
+  ];
+}
+
 export function renderPiece(piece: Piece): HTMLElement {
   const node = el('div', `piece piece--${piece.kind}${piece.neon ? ' neon' : ''}`, body(piece));
   node.style.setProperty('--tilt', `${piece.tilt}deg`);

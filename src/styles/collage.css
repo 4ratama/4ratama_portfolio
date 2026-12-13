@@ -56,6 +56,7 @@
 .slot-a3 { top: 150px; right: 20px; }
 .slot-s1 { top: 72px; left: 20px; }
 .slot-s2 { top: 150px; right: 32px; }
+.slot-s3 { top: 140px; left: 16px; }
 .slot-h1 { top: 96px; right: 32px; }
 .slot-w1 { top: 40px; right: 24px; }
 .slot-w2 { top: 150px; right: 140px; }
@@ -71,6 +72,7 @@
   .slot-a3 { top: 440px; left: 820px; }
   .slot-s1 { top: 160px; left: 720px; }
   .slot-s2 { top: 340px; left: 980px; }
+  .slot-s3 { top: 470px; left: 740px; }
   .slot-h1 { top: 160px; left: 760px; }
   .slot-w1 { top: 60px; left: auto; right: 10vw; }
   .slot-w2 { top: 80px; left: auto; right: calc(10vw + 200px); }

@@ -10,13 +10,20 @@ import { createLoader } from './loader';
 import { layers } from './hero/layers';
 import { content, type Lang, type SectionId, type Text } from './content';
 import { renderCollage } from './collage';
-import { el, type Child } from './dom';
+import { dashedCross, el, miniBarcode, type Child } from './dom';
 import { initReveal } from './scroll/reveal';
 import { initParallax } from './scroll/parallax';
 import { createMotionControl } from './motion/control';
 import { initGlitch } from './motion/glitch';
 import { initIdle } from './motion/idle';
 import { initScramble } from './motion/scramble';
+import { createClock } from './motion/clock';
+import { initNavCurrent } from './motion/navCurrent';
+import { initScan } from './motion/scan';
+import { initStickerPush } from './motion/stickerPush';
+import { initTyping, prepareTyping } from './motion/typing';
+import { initVideos } from './motion/video';
+import { createToc, initToc } from './motion/toc';
 import { reducedMotion } from './motion/state';
 import type { PatternType } from './gl/patternBackground';
 
@@ -32,7 +39,7 @@ const order: SectionId[] = ['about', 'strengths', 'history', 'works', 'contact']
 const backgrounds: Record<SectionId, { className: string; dark: boolean; gl?: PatternType }> = {
   about: { className: 'pattern-dots', dark: true, gl: 'dots' },
   strengths: { className: 'pattern-grid', dark: false, gl: 'grid' },
-  history: { className: 'pattern-ruled', dark: false },
+  history: { className: 'pattern-ruled', dark: false, gl: 'ruled' },
   works: { className: 'pattern-stripe', dark: true, gl: 'stripe' },
   contact: { className: '', dark: true },
 };
@@ -45,7 +52,8 @@ function setDepth(node: HTMLElement, depth: number): void {
 
 function label(id: SectionId): HTMLElement {
   const no = String(order.indexOf(id) + 1).padStart(2, '0');
-  return el('p', 'label', [`${content.sections[id].title} — ${no}`]);
+  // The barcode beside the label is decoration (SPEC.md 6.2.2).
+  return el('div', 'label-row', [el('p', 'label', [`${content.sections[id].title} — ${no}`]), miniBarcode(id)]);
 }
 
 function section(id: SectionId, children: Child[]): HTMLElement {
@@ -80,7 +88,8 @@ function sheet(children: Child[]): HTMLElement {
 }
 
 function heading(id: SectionId): HTMLElement {
-  const node = el('h2', 'section__heading', [content.sections[id].title]);
+  // Typed in when it comes into view (SPEC.md 6.2.1).
+  const node = el('h2', 'section__heading type-heading', [content.sections[id].title]);
   node.id = `${id}-heading`;
   return node;
 }
@@ -123,7 +132,7 @@ function renderHero(): HTMLElement {
   const node = el('section', 'section hero pattern-grid', [
     words,
     stage,
-    el('h1', 'hero__name', [meta.name]),
+    el('h1', 'hero__name type-heading', [meta.name]),
     el('p', 'visually-hidden', [t(hero.description)]),
     ...corners,
   ]);
@@ -190,7 +199,7 @@ function renderWorks(): HTMLElement {
 
   const cards = works.items.map((item, i) => {
     const card = el('button', 'works__card', [
-      el('div', 'works__thumb'),
+      el('div', 'works__thumb scan', [dashedCross()]),
       el('p', 'label', [item.title]),
       el('p', '', [t(item.summary)]),
     ]);
@@ -232,7 +241,10 @@ function renderFooter(): void {
   const footer = document.querySelector<HTMLElement>('#site-footer')!;
   const barcode = el('div', 'barcode');
   barcode.setAttribute('aria-hidden', 'true');
-  footer.append(barcode, el('small', 'label', [content.footer.copyright]));
+  footer.append(
+    barcode,
+    el('div', 'site-footer__meta', [createClock(content.clock), el('small', 'label', [content.footer.copyright])]),
+  );
 }
 
 const renderers: Record<SectionId, () => HTMLElement> = {
@@ -249,10 +261,22 @@ document
   .querySelector<HTMLElement>('#app')!
   .append(renderHero(), ...order.flatMap((id) => [renderBand(), renderers[id]()]));
 renderFooter();
+
+// The table of contents sits outside <main> so the opening's scale does not move it.
+const toc = createToc(order, lang);
+document.querySelector('#app')!.before(toc);
+initToc(toc, order);
+
 initReveal();
 initParallax();
 initIdle();
 initGlitch();
+initScan();
+initVideos();
+initStickerPush();
+initNavCurrent();
+// Headings that will be typed start hidden, before anything is on screen.
+prepareTyping();
 
 // Animated backgrounds need motion; otherwise the CSS patterns stay (SPEC.md 6.1.1).
 if (!reducedMotion) {
@@ -280,4 +304,5 @@ void Promise.all([diorama, loader.done]).then(([hero]) => {
   // The opening has finished by now (loader.done), so the diorama comes in after it (SPEC.md 6.1.2).
   hero.start();
   initScramble();
+  initTyping();
 }).catch((error: unknown) => console.error(error));

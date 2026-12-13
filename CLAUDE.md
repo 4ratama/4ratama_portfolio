@@ -30,7 +30,7 @@ npm run preview
 - `public/assets/diorama/` … ジオラマの層。段階5までは仮の SVG（`diorama-XX-*.svg`）。実素材は同じ名前の `.webp` に置き換え、`src/hero/layers.ts` の拡張子を変える
 - `src/hero/` … ジオラマ（`diorama.ts` / `tilt.ts` / `interact.ts`）
 - `src/scroll/` … スクロール演出（`heroZoom.ts` / `reveal.ts` / `parallax.ts`）
-- `src/motion/` … 追加の動き（SPEC.md 6.1）。`state.ts` は再生・一時停止の状態（`<html data-motion>`）、`control.ts` はヘッダーのボタンとストップウォッチ、`opening.ts` はオープニングと外枠、`scramble.ts` / `idle.ts` / `glitch.ts`
+- `src/motion/` … 追加の動き（SPEC.md 6.1）。`state.ts` は再生・一時停止の状態（`<html data-motion>`）、`control.ts` はヘッダーのボタンとストップウォッチ、`opening.ts` はオープニングと外枠、`scramble.ts` / `idle.ts` / `glitch.ts`。6.2 の小さな工夫は `typing.ts`（見出しのタイプ表示・バーコード）、`scan.ts`（スキャンライン）、`video.ts`（背景動画）、`stickerPush.ts`、`navCurrent.ts`、`clock.ts`、`toc.ts`（目次と現在地の矢印）
 - `src/gl/patternBackground.ts` … 背景の模様のシェーダー（固定キャンバス1枚。WebGL のコンテキストはジオラマと合わせて2つまで）
 - `src/styles/motion.css` … 6.1 の動きのスタイル
 - `src/content.ts` … 文章データ（日・英）とコラージュの紙片の配置
@@ -38,7 +38,7 @@ npm run preview
 - `src/dom.ts` … DOM 生成の小さなヘルパー
 - `src/styles/collage.css` … 紙片・テープ・ネオンのスタイル
 - `src/styles/tokens.css` … 色・フォント・余白の変数
-- `public/assets/` … 画像素材（`diorama/` `photos/` `paper/` `stickers/` `doodles/`）
+- `public/assets/` … 画像素材（`diorama/` `photos/` `paper/` `stickers/` `doodles/`）。背景動画は `video/`（設定は `content.ts` の `videos`）
 
 ## ルール
 

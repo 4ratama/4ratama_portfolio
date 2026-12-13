@@ -145,3 +145,400 @@
 .collage .piece-wrap {
   position: absolute;
 }
+
+/* =====================================================================
+   6.2 Small touches
+   ===================================================================== */
+
+/* ---------- 6.2.1 Heading type-in with blinking cursor ---------- */
+.type-heading::after {
+  content: '_';
+  margin-left: 0.04em;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-motion='playing'] .type-heading::after {
+    animation: cursor-blink 1s step-start infinite;
+  }
+}
+
+/* Hidden until typed, only when JS decided it will type (typing.ts) */
+.is-type-pending {
+  visibility: hidden;
+}
+
+@keyframes cursor-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* ---------- 6.2.2 Label row with a small barcode ---------- */
+.label-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.barcode-mini {
+  display: inline-flex;
+  align-items: stretch;
+  gap: 2px;
+  height: 14px;
+}
+
+.barcode-mini__bar {
+  width: calc(var(--w, 1) * 1px);
+  background: currentColor;
+}
+
+.barcode-mini__bar.is-hidden {
+  visibility: hidden;
+}
+
+/* ---------- 6.2.3 Scan line over photos and videos ---------- */
+.scan {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* Faint horizontal scan lines, always there */
+.scan::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: repeating-linear-gradient(var(--color-ink) 0 1px, transparent 1px 3px);
+  opacity: 0.08;
+  pointer-events: none;
+}
+
+/* The lime line follows --scan (0 top .. 1 bottom), set by scan.ts */
+.scan::after {
+  content: '';
+  position: absolute;
+  inset: calc(var(--scan, 0) * 100%) 0 auto;
+  z-index: 3;
+  display: none;
+  height: 2px;
+  translate: 0 -50%;
+  background: var(--color-lime);
+  box-shadow: 0 0 8px 1px var(--color-lime);
+  pointer-events: none;
+}
+
+.scan.is-scanning::after {
+  display: block;
+}
+
+/* Copy of the image shifted sideways, cut to a thin band around the line */
+.scan__slice {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  translate: -4px 0;
+  clip-path: inset(calc(var(--scan, 0) * 100% - 8px) 0 calc(100% - var(--scan, 0) * 100% - 8px) 0);
+  pointer-events: none;
+}
+
+.scan > img,
+.scan__slice img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ---------- 6.2.4 Background video ---------- */
+.has-video {
+  isolation: isolate;
+}
+
+.section-video {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.section-video__media {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ---------- 6.2.6 Menu current position ---------- */
+.site-header__nav ul {
+  position: relative;
+}
+
+.site-header__nav li {
+  position: relative;
+  z-index: 1;
+}
+
+.site-header__current {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  visibility: hidden;
+  opacity: 0;
+  background: var(--color-ink);
+  pointer-events: none;
+}
+
+.site-header__nav a {
+  padding: 0 var(--space-1);
+}
+
+.site-header__nav a.is-current {
+  color: var(--color-paper-light);
+}
+
+/* ---------- 6.2.7 Invert on hover ---------- */
+@media (hover: hover) {
+  .site-header__nav a:hover,
+  .contact__links a:hover,
+  .motion-control:hover,
+  .works__card:hover .label {
+    background: var(--color-ink);
+    color: var(--color-paper-light);
+    text-decoration: none;
+  }
+
+  .contact__links a:hover {
+    background: var(--color-paper-light);
+    color: var(--color-ink);
+  }
+}
+
+.contact__links a {
+  padding: 0 var(--space-1);
+}
+
+/* ---------- 6.2.8 Window piece ---------- */
+.piece--window {
+  width: 180px;
+  background: var(--color-paper-light);
+  border: var(--line);
+  pointer-events: auto;
+}
+
+.window__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px var(--space-2);
+  background: var(--color-ink);
+  color: var(--color-paper-light);
+}
+
+.window__close {
+  padding: 0 var(--space-1);
+  border: 1px solid var(--color-paper-light);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.window__body {
+  padding: var(--space-4) var(--space-3);
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .piece--window[data-blink='true'] {
+    animation: window-blink 0.1s step-end infinite;
+  }
+}
+
+/* Swaps light and dark within the 8 colors (SPEC.md 4.2) */
+@keyframes window-blink {
+  50% {
+    background: var(--color-ink);
+    color: var(--color-paper-light);
+  }
+}
+
+/* ---------- 6.2.10 Dashed cross on empty photo frames ---------- */
+.dashed-cross {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.dashed-cross line {
+  stroke: var(--color-ink);
+  stroke-width: 1;
+  stroke-dasharray: 4 4;
+  vector-effect: non-scaling-stroke;
+  opacity: 0.5;
+}
+
+/* Hide the cross once a real image or video is inside */
+.scan:has(> img, > video) .dashed-cross {
+  display: none;
+}
+
+.works__thumb,
+.polaroid__photo {
+  position: relative;
+}
+
+/* ---------- 6.2.11 Footer clock ---------- */
+.site-footer__meta {
+  display: grid;
+  justify-items: end;
+  gap: var(--space-1);
+}
+
+.clock__time {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-motion='playing'] .clock__colon {
+    animation: colon-tick 1s step-end infinite;
+  }
+}
+
+@keyframes colon-tick {
+  50% {
+    visibility: hidden;
+  }
+}
+
+/* ---------- 6.2.12 Table of contents ---------- */
+.toc {
+  position: fixed;
+  left: var(--space-4);
+  bottom: var(--space-4);
+  z-index: 90;
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-paper-light);
+  border: var(--line);
+  visibility: hidden;
+  opacity: 0;
+}
+
+.toc.is-visible {
+  visibility: visible;
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .toc {
+    transition:
+      opacity 0.3s ease,
+      visibility 0.3s;
+  }
+}
+
+/* "● CONTENTS" */
+.toc__heading {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  padding-bottom: var(--space-1);
+  margin-bottom: var(--space-1);
+  border-bottom: var(--line-dashed);
+}
+
+.toc__heading::before {
+  content: '';
+  width: 0.6em;
+  height: 0.6em;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.toc__link {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  padding: 1px var(--space-1);
+  margin-inline: calc(var(--space-1) * -1);
+  text-decoration: none;
+  line-height: 1.7;
+}
+
+.toc__no {
+  min-width: 1.6em;
+}
+
+.toc__arrow {
+  width: 1em;
+  height: 0.8em;
+  visibility: hidden;
+}
+
+.toc__arrow path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: square;
+}
+
+/* Current item: underline plus the arrow, so it does not rely on the blink alone */
+.toc__item.is-current .toc__title {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.toc__item.is-current .toc__arrow {
+  visibility: visible;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-motion='playing'] .toc__item.is-current .toc__arrow {
+    animation: colon-tick 1s step-end infinite;
+  }
+}
+
+@media (hover: hover) {
+  .toc__link:hover {
+    background: var(--color-ink);
+    color: var(--color-paper-light);
+  }
+}
+
+/* Phones and tablets: only the current line, at the bottom left */
+@media (max-width: 1023px) {
+  .toc__heading,
+  .toc__item:not(.is-current) {
+    display: none;
+  }
+}
+
+/* PC: the whole list at the top left, with room kept beside the sections */
+@media (min-width: 1024px) {
+  :root {
+    --toc-gutter: 240px;
+  }
+
+  .toc {
+    top: calc(var(--header-height) + var(--space-3));
+    bottom: auto;
+    width: calc(var(--toc-gutter) - var(--space-4) * 2);
+  }
+
+  .section:not(.hero) {
+    padding-left: var(--toc-gutter);
+  }
+
+  /* Collage slots move right by the gutter so they stay clear of the sheet */
+  .slot-a1 { left: 880px; }
+  .slot-a2 { left: 1080px; }
+  .slot-a3 { left: 960px; }
+  .slot-s1 { left: 880px; }
+  .slot-s2 { left: 1100px; }
+  .slot-s3 { left: 900px; }
+  .slot-h1 { left: 900px; }
+
+}

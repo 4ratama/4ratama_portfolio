@@ -2,6 +2,7 @@
 // the 3D engine, every diorama layer and the web fonts. Loading always happens, even with reduced motion.
 // LoadingManager is imported from its own file so this screen shows before the rest of three.js arrives.
 import { LoadingManager } from 'three/src/loaders/LoadingManager.js';
+import { gsap } from 'gsap';
 import { content } from './content';
 import { el } from './dom';
 import { layerName } from './hero/layers';
@@ -9,6 +10,8 @@ import { playOpening, showFrame } from './motion/opening';
 
 const VISITED_KEY = 'visited';
 const MIN_DURATION_MS = 1200;
+// Fast blink of the full bar before the opening (SPEC.md 6.2.9).
+const COMPLETE_BLINK_MS = 400;
 // Pseudo URLs for work that is not a file load but still counts as one item.
 const ITEM_PREFIX = 'item://';
 
@@ -72,13 +75,25 @@ export function createLoader({ reducedMotion, expectedItems }: Options): Loader 
   document.body.append(root);
   document.documentElement.classList.add('is-loading');
 
-  let shown = 0;
-  const setProgress = (loaded: number, total: number) => {
-    const value = Math.max(shown, Math.round((loaded / Math.max(total, expectedItems)) * 100));
-    shown = value;
+  // The number eases toward the real progress instead of jumping (SPEC.md 6.2.9).
+  let target = 0;
+  const shown = { value: 0 };
+  const render = () => {
+    const value = Math.round(shown.value);
     percent.textContent = `${value}%`;
     bar.setAttribute('aria-valuenow', String(value));
-    root.style.setProperty('--progress', String(value / 100));
+    root.style.setProperty('--progress', String(shown.value / 100));
+  };
+  let tween: gsap.core.Tween | null = null;
+  const setProgress = (loaded: number, total: number) => {
+    target = Math.max(target, Math.round((loaded / Math.max(total, expectedItems)) * 100));
+    tween = gsap.to(shown, {
+      value: target,
+      duration: reducedMotion ? 0 : 0.4,
+      ease: 'power2.out',
+      overwrite: true,
+      onUpdate: render,
+    });
   };
 
   const print = (name: string, status: string) => {
@@ -91,6 +106,12 @@ export function createLoader({ reducedMotion, expectedItems }: Options): Loader 
 
   const finish = async () => {
     if (printing) await wait(Math.max(0, MIN_DURATION_MS - (performance.now() - startedAt)));
+    // Let the number reach 100% before anything else happens.
+    if (tween) await tween;
+    if (!reducedMotion) {
+      root.classList.add('is-complete');
+      await wait(COMPLETE_BLINK_MS);
+    }
     writeVisited();
     document.documentElement.classList.remove('is-loading');
 

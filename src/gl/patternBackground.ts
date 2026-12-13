@@ -1,4 +1,4 @@
-// Animated section backgrounds (SPEC.md 6.1.1): grid, dots and stripes drawn by one shader
+// Animated section backgrounds (SPEC.md 6.1.1): grid, dots, stripes and ruled lines drawn by one shader
 // on a single fixed canvas behind the page. Lines wobble slowly with noise; the screen edges stay still.
 // One canvas for every section keeps the page at two WebGL contexts (this and the diorama).
 // Without WebGL or with reduced motion this module is not used and the CSS patterns stay.
@@ -6,18 +6,19 @@ import { Mesh, OrthographicCamera, PlaneGeometry, Scene, ShaderMaterial, Vector3
 import { gsap } from 'gsap';
 import { motion } from '../motion/state';
 
-export type PatternType = 'grid' | 'dots' | 'stripe';
+export type PatternType = 'grid' | 'dots' | 'stripe' | 'ruled';
 
 // How many sections can be on screen at once. Sections are at least ~100svh tall, so 3 is plenty.
 const MAX_SECTIONS = 3;
 
-const typeId: Record<PatternType, number> = { grid: 0, dots: 1, stripe: 2 };
+const typeId: Record<PatternType, number> = { grid: 0, dots: 1, stripe: 2, ruled: 3 };
 
 // Background and line colors per pattern, as tokens.css variable names (SPEC.md 4.2).
 const palette: Record<PatternType, [bg: string, fg: string]> = {
   grid: ['--color-paper', '--color-grid'],
   dots: ['--color-pink', '--color-white'],
   stripe: ['--color-blue', '--color-ink'],
+  ruled: ['--color-paper-light', '--color-grid'],
 };
 
 const vertexShader = /* glsl */ `
@@ -108,6 +109,10 @@ void main() {
     // Dots: 10px cells, 1.75px radius
     vec2 f = mod(q, 10.0) - 5.0;
     a = 1.0 - smoothstep(1.25, 2.25, length(f));
+  } else if (type == 3) {
+    // Ruled lines: horizontal, 1px every 32px
+    float f = mod(q.y, 32.0);
+    a = lineMask(min(f, 32.0 - f), 1.0);
   } else {
     // Stripes: diagonal, 1px every 15px
     float s = mod(dot(q, vec2(0.70710678, 0.70710678)), 15.0);
