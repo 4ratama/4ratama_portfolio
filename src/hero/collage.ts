@@ -41,8 +41,16 @@ export interface HeroCollage {
   // Colour fields that fade out once the pieces are gone.
   backdrop: HTMLElement[];
   images: HTMLImageElement[];
-  // Board px needed for a piece at the top of the board to leave the screen at the bottom.
-  fallDistance(): number;
+  // Where the board sits on screen, for working out where falling pieces land.
+  view(): CollageView;
+}
+
+export interface CollageView {
+  scale: number;
+  // Screen edges in board px.
+  left: number;
+  right: number;
+  bottom: number;
 }
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -168,7 +176,8 @@ export function renderHeroCollage(): HeroCollage {
       case 'stream':
         node = el('div', 'collage-svg');
         node.append(svg(`0 0 ${width} ${height}`, 'collage-stream', streamMarkup()));
-        pieces.push(node);
+        // Lines span the whole board, so they fade with the backdrop instead of falling.
+        backdrop.push(node);
         break;
       case 'mask':
         node = maskChip('collage-mask--pink collage-mask--loose');
@@ -210,25 +219,37 @@ export function renderHeroCollage(): HeroCollage {
     board.append(node);
   });
 
-  const root = el('div', 'hero-collage', [board]);
+  // The paper is its own layer so it can fade and leave the pile of pieces on the diorama.
+  const paper = el('div', 'hero-collage__paper');
+  const root = el('div', 'hero-collage', [paper, board]);
   root.setAttribute('aria-hidden', 'true');
+  backdrop.unshift(paper);
 
-  // Fit the whole board in the box and centre it sideways. Nothing is cropped; the paper and the ground
-  // band continue past the board's edges to fill the rest (SPEC.md 5.2.1).
+  // Fit the whole board below the fixed header and centre it sideways. Leftover height goes
+  // mostly below, as more ground, so phones get no big gap at the top (SPEC.md 5.2.1).
   let scale = 1;
+  let offsetX = 0;
+  let offsetY = 0;
   const fit = () => {
     const { clientWidth: w, clientHeight: h } = root;
     if (w === 0 || h === 0) return;
-    scale = Math.min(w / width, h / height);
-    // Leftover height goes mostly above, as paper sky; a little stays below as ground.
-    board.style.transform = `translate(${(w - width * scale) / 2}px, ${(h - height * scale) * 0.7}px) scale(${scale})`;
+    const header = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-height')) || 0;
+    const room = Math.max(1, h - header);
+    scale = Math.min(w / width, room / height);
+    offsetX = (w - width * scale) / 2;
+    offsetY = header + (room - height * scale) * 0.15;
+    board.style.transform = `translate(${offsetX}px, ${offsetY}px) scale(${scale})`;
   };
   new ResizeObserver(fit).observe(root);
 
-  // Screen height in board px, plus room for the tallest piece.
-  const fallDistance = () => root.clientHeight / scale + height;
+  const view = (): CollageView => ({
+    scale,
+    left: -offsetX / scale,
+    right: (root.clientWidth - offsetX) / scale,
+    bottom: (root.clientHeight - offsetY) / scale,
+  });
 
-  return { root, pieces, backdrop, images, fallDistance };
+  return { root, pieces, backdrop, images, view };
 }
 
 // Resolves when the image has loaded or failed, so the loader can count it either way.

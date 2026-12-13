@@ -6,12 +6,18 @@
   inset: 0;
   z-index: 5;
   overflow: hidden;
+  pointer-events: none;
+}
+
+/* Paper and grid behind the board. Fades out after the drop, leaving the pile on the diorama. */
+.hero-collage__paper {
+  position: absolute;
+  inset: 0;
   background: var(--color-paper);
   background-image:
     linear-gradient(var(--color-grid) 1px, transparent 1px),
     linear-gradient(90deg, var(--color-grid) 1px, transparent 1px);
   background-size: 48px 48px;
-  pointer-events: none;
 }
 
 /* Reduced motion: the collage is its own still section before the hero. */
