@@ -135,6 +135,8 @@ export const content = {
     width: 1440,
     height: 900,
     label: 'OSAKA ⇄ WORLD',
+    // Plate on the ground below the board, on tall screens only (SPEC.md 5.2.1).
+    intro: { label: 'SELF INTRODUCTION — 2026', scroll: 'SCROLL ↓' },
     mask: '××××',
     note: 'OSAKA',
     items: [
