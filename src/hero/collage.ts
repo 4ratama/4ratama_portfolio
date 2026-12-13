@@ -1,6 +1,6 @@
 // Hero collage (SPEC.md 5.2.1): one 1440 x 900 picture of travel cut-outs laid over the hero.
 // It is scaled to cover its box. The pieces fall away on scroll (src/scroll/collageDrop.ts).
-import { content, type SectionId } from '../content';
+import { content, type Lang, type SectionId } from '../content';
 import { el } from '../dom';
 
 type MarkColor = 'ink' | 'pink';
@@ -200,7 +200,10 @@ export function renderSectionPieces(section: SectionId): HTMLElement | null {
   return layer;
 }
 
-export function renderHeroCollage(): HeroCollage {
+// Ground height below the board needed to show the self-introduction plate, in px.
+const INTRO_MIN_SPACE = 180;
+
+export function renderHeroCollage(lang: Lang): HeroCollage {
   const { width, height, items, label } = content.heroCollage;
   const board = el('div', 'hero-collage__board');
   board.style.width = `${width}px`;
@@ -267,9 +270,17 @@ export function renderHeroCollage(): HeroCollage {
 
   // The paper is its own layer so it can fade and leave the pile of pieces on the diorama.
   const paper = el('div', 'hero-collage__paper');
-  const root = el('div', 'hero-collage', [paper, board]);
+  // Self-introduction plate on the ground, shown only when the ground is tall (phones).
+  const intro = el('div', 'hero-collage__intro', [
+    el('p', 'hero-collage__intro-label', [content.heroCollage.intro.label]),
+    el('p', 'hero-collage__intro-name', [content.meta.name]),
+    el('p', 'hero-collage__intro-line', [content.sections.about.catch[lang]]),
+    el('p', 'hero-collage__intro-scroll', [content.heroCollage.intro.scroll]),
+  ]);
+  const root = el('div', 'hero-collage', [paper, board, intro]);
   root.setAttribute('aria-hidden', 'true');
   backdrop.unshift(paper);
+  backdrop.push(intro);
 
   // Fit the whole board below the fixed header and centre it sideways. Leftover height goes
   // mostly below, as more ground, so phones get no big gap at the top (SPEC.md 5.2.1).
@@ -285,6 +296,11 @@ export function renderHeroCollage(): HeroCollage {
     offsetX = (w - width * scale) / 2;
     offsetY = header + (room - height * scale) * 0.15;
     board.style.transform = `translate(${offsetX}px, ${offsetY}px) scale(${scale})`;
+    // The ground line is at y = 790 on the board.
+    const groundTop = offsetY + 790 * scale;
+    const below = h - groundTop;
+    intro.hidden = below < INTRO_MIN_SPACE;
+    intro.style.top = `${groundTop}px`;
   };
   new ResizeObserver(fit).observe(root);
 

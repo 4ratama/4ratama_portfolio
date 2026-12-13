@@ -39,6 +39,58 @@
   position: absolute;
 }
 
+/* Self-introduction plate on the ground (phones). Top is set by the fit in collage.ts. */
+.hero-collage__intro {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+  padding: 32px clamp(20px, 6vw, 40px) 28px;
+  color: var(--color-paper-light);
+}
+
+.hero-collage__intro[hidden] {
+  display: none;
+}
+
+.hero-collage__intro p {
+  margin: 0;
+}
+
+.hero-collage__intro-label {
+  font-family: var(--font-label);
+  font-size: 13px;
+  letter-spacing: 0.2em;
+}
+
+.hero-collage__intro-name {
+  font-family: var(--font-display);
+  font-size: clamp(44px, 14vw, 72px);
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+
+.hero-collage__intro-line {
+  font-family: var(--font-accent);
+  font-size: 17px;
+  line-height: 1.6;
+}
+
+.hero-collage__intro-scroll {
+  align-self: flex-start;
+  margin-top: 8px !important;
+  padding: 6px 12px;
+  background: var(--color-ink);
+  color: var(--color-lime);
+  font-family: var(--font-label);
+  font-size: 13px;
+  letter-spacing: 0.16em;
+}
+
 /* ---------- Colour fields ---------- */
 .collage-circle {
   border-radius: 50%;

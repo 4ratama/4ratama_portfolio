@@ -376,7 +376,7 @@ document
   .append(heroNode, ...order.flatMap((id) => [renderBand(), renderers[id]()]));
 
 // Hero collage (SPEC.md 5.2.1): laid over the hero, or a still section before it without motion.
-const heroCollage = renderHeroCollage();
+const heroCollage = renderHeroCollage(lang);
 if (reducedMotion) {
   heroCollage.root.classList.add('hero-collage--static');
   heroNode.before(heroCollage.root);
