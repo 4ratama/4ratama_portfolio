@@ -6,9 +6,12 @@ import './styles/collage.css';
 import './styles/loader.css';
 import './styles/motion.css';
 import './styles/frames.css';
+import './styles/hero-collage.css';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { createLoader } from './loader';
-import { layers } from './hero/layers';
+import { layers, layerName } from './hero/layers';
+import { imageReady, renderHeroCollage } from './hero/collage';
+import { initCollageDrop } from './scroll/collageDrop';
 import { content, type Lang, type SectionId, type Text } from './content';
 import { renderCollage, type Piece } from './collage';
 import { dashedCross, el, miniBarcode, type Child } from './dom';
@@ -363,9 +366,19 @@ const renderers: Record<SectionId, () => HTMLElement> = {
 
 document.documentElement.lang = lang;
 renderHeader();
+const heroNode = renderHero();
 document
   .querySelector<HTMLElement>('#app')!
-  .append(renderHero(), ...order.flatMap((id) => [renderBand(), renderers[id]()]));
+  .append(heroNode, ...order.flatMap((id) => [renderBand(), renderers[id]()]));
+
+// Hero collage (SPEC.md 5.2.1): laid over the hero, or a still section before it without motion.
+const heroCollage = renderHeroCollage();
+if (reducedMotion) {
+  heroCollage.root.classList.add('hero-collage--static');
+  heroNode.before(heroCollage.root);
+} else {
+  heroNode.append(heroCollage.root);
+}
 renderFooter();
 
 // The table of contents sits outside <main> so the opening's scale does not move it.
@@ -395,8 +408,11 @@ if (!reducedMotion) {
 }
 
 // Loading and the diorama run in both motion modes; reduced motion only drops the animation.
-// Items: three.js + fonts + every diorama layer.
-const loader = createLoader({ reducedMotion, expectedItems: layers.length + 2 });
+// Items: three.js + fonts + every diorama layer + every collage image.
+const loader = createLoader({ reducedMotion, expectedItems: layers.length + 2 + heroCollage.images.length });
+heroCollage.images.forEach((img) => {
+  void loader.track(layerName(img.src.split('/').pop() ?? img.src), imageReady(img)).catch(() => undefined);
+});
 
 // three.js is split out so the loading screen shows first. Downloading it counts as one item,
 // and the diorama starts its texture loads before that item ends, so onLoad cannot fire early.
@@ -408,10 +424,14 @@ const diorama = loader.track(
 );
 
 void Promise.all([diorama, loader.done]).then(([hero]) => {
+  if (reducedMotion) {
+    hero.start();
+  } else {
+    // The diorama plays its intro once the collage has fallen away (SPEC.md 5.2.1).
+    initCollageDrop(heroNode, heroCollage, () => hero.start());
+  }
   // Scrolling was locked while loading, so positions may need recalculating.
   ScrollTrigger.refresh();
-  // The opening has finished by now (loader.done), so the diorama comes in after it (SPEC.md 6.1.2).
-  hero.start();
   initScramble();
   initTyping();
 }).catch((error: unknown) => console.error(error));

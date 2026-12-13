@@ -1,6 +1,7 @@
 // All copy lives here, in Japanese and English. Everything is placeholder for now.
 // Do not put personal details here until they are final: this file is public.
 import type { Piece } from './collage';
+import type { HeroCollageItem } from './hero/collage';
 
 export type Lang = 'ja' | 'en';
 export type Text = Record<Lang, string>;
@@ -125,6 +126,68 @@ export const content = {
       { kind: 'window', tilt: -3, slot: 'slot-hero2', text: 'README.TXT', note: 'SCROLL TO ENTER ↓', wide: true },
       { kind: 'stamp', tilt: -12, slot: 'slot-hero3', text: 'VOL.01', note: '2026 ✳ 4RATAMA', wide: true },
     ] satisfies Piece[],
+  },
+
+  // Hero collage (SPEC.md 5.2.1). One 1440 x 900 picture, back to front.
+  // Pieces fall away on scroll, front first, and reveal the diorama behind.
+  // Numbers are px on that 1440 x 900 board. `file` is in public/assets/collage/.
+  heroCollage: {
+    width: 1440,
+    height: 900,
+    label: 'OSAKA ⇄ WORLD',
+    mask: '××××',
+    note: 'OSAKA',
+    items: [
+      { type: 'circle', x: 1000, y: -10, size: 390, color: 'pink' },
+      { type: 'circle', x: 30, y: 70, size: 360, color: 'lime' },
+      // Big buildings stand on the same ground line (y = 830, under the band).
+      { type: 'piece', file: 'collage-tokyo-tower.webp', x: -190, y: -40, w: 495, flip: true, tone: 'vivid' },
+      { type: 'piece', file: 'collage-eiffel-night.webp', x: 300, y: 40, w: 314 },
+      { type: 'piece', file: 'collage-palm.webp', x: 1180, y: 90, w: 424, rot: 4 },
+      { type: 'piece', file: 'collage-globe.webp', x: 495, y: 30, w: 450 },
+      { type: 'piece', file: 'collage-moon-hand.webp', x: 880, y: 22, w: 125, rot: -8 },
+      { type: 'piece', file: 'collage-torii.webp', x: 110, y: 530, w: 536 },
+      { type: 'piece', file: 'collage-moai.webp', x: 230, y: 410, w: 274, rot: -2 },
+      { type: 'piece', file: 'collage-nike.webp', x: 890, y: 40, w: 381, rot: 4 },
+      {
+        type: 'piece', file: 'collage-tsutenkaku.webp', x: 950, y: 80, w: 505,
+        // Company name on the tower and shop signs are hidden (SPEC.md 5.2.1).
+        marks: [
+          { kind: 'scribble', x: 47.5, y: 28, w: 10, h: 39, color: 'ink', weight: 10, lines: 26 },
+          { kind: 'scribble', x: 48, y: 29, w: 9, h: 37, color: 'ink', weight: 7, lines: 18, rot: 3 },
+          { kind: 'scribble', x: 47, y: 30, w: 11, h: 35, color: 'pink', weight: 4, lines: 10, rot: -2 },
+          { kind: 'note', x: 5, y: 40, w: 22, h: 20, rot: -6 },
+          { kind: 'mask', x: 64, y: 60, rot: 84, color: 'pink', size: 14 },
+        ],
+      },
+      { type: 'piece', file: 'collage-mbs.webp', x: 925, y: 530, w: 383 },
+      { type: 'piece', file: 'collage-signal.webp', x: 985, y: 270, w: 89 },
+      { type: 'piece', file: 'collage-tram.webp', x: 1150, y: 615, w: 188, marks: [{ kind: 'mask', x: 40, y: 12, rot: -4, size: 11 }] },
+      // Framed paintings hang from the same top line.
+      { type: 'piece', file: 'collage-hands-ring.webp', x: 133, y: 92, w: 360, rot: -3 },
+      { type: 'piece', file: 'collage-mona-lisa.webp', x: 225, y: 120, w: 140, rot: -4 },
+      { type: 'piece', file: 'collage-tiger.webp', x: 95, y: 372, w: 182, rot: -6 },
+      { type: 'piece', file: 'collage-moon.webp', x: 1285, y: 40, w: 140 },
+      { type: 'flight' },
+      { type: 'ground' },
+      { type: 'piece', file: 'collage-suitcase.webp', x: 470, y: 160, w: 503, lowAngle: true },
+      // Front row stands on the bottom line (y = 885).
+      { type: 'piece', file: 'collage-statue.webp', x: 0, y: 545, w: 252, rot: -2, tone: 'warm' },
+      { type: 'piece', file: 'collage-lion.webp', x: 190, y: 715, w: 202 },
+      { type: 'piece', file: 'collage-bust.webp', x: 345, y: 645, w: 162 },
+      { type: 'piece', file: 'collage-car.webp', x: 945, y: 720, w: 242, marks: [{ kind: 'note', x: 40, y: 12, w: 46, h: 20, rot: -4, mask: true }] },
+      // Scraps pouring out of the Merlion's mouth.
+      { type: 'stream' },
+      { type: 'piece', file: 'collage-eye.webp', x: 1150, y: 425, w: 74, rot: -12 },
+      { type: 'piece', file: 'collage-cup.webp', x: 1085, y: 370, w: 50, rot: 18, marks: [{ kind: 'scribble', x: 48, y: 18, w: 40, h: 14, color: 'ink', weight: 4, lines: 5, rot: -6 }] },
+      { type: 'piece', file: 'collage-pineapple.webp', x: 985, y: 370, w: 80, rot: -20 },
+      { type: 'piece', file: 'collage-stone-hand.webp', x: 870, y: 440, w: 120, rot: -28 },
+      { type: 'piece', file: 'collage-legs.webp', x: 820, y: 520, w: 150, rot: -30 },
+      { type: 'mask', x: 1050, y: 475, rot: 14 },
+      { type: 'piece', file: 'collage-merlion.webp', x: 1200, y: 445, w: 235 },
+      { type: 'label', x: 505, y: 600, rot: -7 },
+      { type: 'plane', x: 250, y: 85, size: 130, rot: -22 },
+    ] satisfies HeroCollageItem[],
   },
 
   sections: {
