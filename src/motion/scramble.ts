@@ -73,7 +73,8 @@ export function initScramble(): void {
     },
     { threshold: 0.6 },
   );
-  document.querySelectorAll<HTMLElement>('#app .label').forEach((node) => {
+  // Camera timestamps rewrite themselves every second, so they are left alone.
+  document.querySelectorAll<HTMLElement>('#app .label:not(.cctv__time)').forEach((node) => {
     if (isPlainText(node)) observer.observe(node);
   });
 
