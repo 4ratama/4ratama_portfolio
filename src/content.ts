@@ -18,6 +18,15 @@ export const content = {
 
   band: 'SELF INTRODUCTION ✳ 2026 ✳ 4RATAMA ✳ ',
 
+  // Loading receipt (SPEC.md 5.0)
+  loading: {
+    title: 'NOW LOADING…',
+    receiptHead: '4RATAMA PORTFOLIO ✳ RECEIPT',
+    receiptFoot: 'THANK YOU FOR VISITING',
+    ok: 'OK',
+    ng: 'NG',
+  },
+
   hero: {
     words: ['SELF', 'INTRO'],
     corners: ['PORTFOLIO', 'VOL.01', 'PAPER DIORAMA', 'SCROLL ↓'],

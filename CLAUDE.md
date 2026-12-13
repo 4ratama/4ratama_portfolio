@@ -7,7 +7,7 @@
 ## 技術スタック
 
 - Vite + TypeScript（フレームワークなし）
-- Three.js（ヒーローの紙のジオラマのみ）
+- Three.js（ヒーローの紙のジオラマと、ローディングの読み込み率）
 - GSAP + ScrollTrigger（スクロール連動）
 - Google Fonts: Archivo Black / Space Mono / Zen Kaku Gothic New / Shippori Mincho B1
 - ホスティング: GitHub Pages（`base: '/4ratama_portfolio/'`）
@@ -26,7 +26,8 @@ npm run preview
 ## 構成
 
 - `src/main.ts` … エントリー
-- `src/loader.ts` … ローディング
+- `src/loader.ts` … ローディング（`LoadingManager` の読み込み率、レシートの印字）
+- `public/assets/diorama/` … ジオラマの層。段階5までは仮の SVG（`diorama-XX-*.svg`）。実素材は同じ名前の `.webp` に置き換え、`src/hero/layers.ts` の拡張子を変える
 - `src/hero/` … ジオラマ（`diorama.ts` / `tilt.ts` / `interact.ts`）
 - `src/scroll/` … スクロール演出（`heroZoom.ts` / `reveal.ts`）
 - `src/content.ts` … 文章データ（日・英）とコラージュの紙片の配置

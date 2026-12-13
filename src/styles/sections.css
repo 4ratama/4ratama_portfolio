@@ -59,12 +59,39 @@
   padding-top: var(--header-height);
 }
 
+/* Diorama canvas fills the hero below the header. Texts sit on top of it. */
 .hero__stage {
-  display: grid;
-  place-items: center;
-  width: min(80vw, 420px);
-  aspect-ratio: 3 / 4;
-  border: var(--line-dashed);
+  position: absolute;
+  inset: var(--header-height) 0 0;
+  container-type: size;
+}
+
+.hero__stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.hero__words,
+.hero__name,
+.hero__corner {
+  z-index: 1;
+}
+
+/* Fallback without WebGL: same layers as stacked images */
+.hero__fallback {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  /* Fit both width and height, keeping the diorama bounds (layers.ts) */
+  width: min(88cqw, 86cqh * 4.4 / 5.8);
+  aspect-ratio: 4.4 / 5.8;
+  translate: -50% -50%;
+}
+
+.hero__fallback img {
+  position: absolute;
+  translate: -50% -50%;
 }
 
 .hero__words {

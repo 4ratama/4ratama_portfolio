@@ -1,0 +1,117 @@
+/* Loading screen (SPEC.md 5.0) */
+.is-loading,
+.is-loading body {
+  overflow: hidden;
+}
+
+.loader {
+  --progress: 0;
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  padding: var(--space-3);
+  background-color: var(--color-paper);
+  background-image:
+    linear-gradient(var(--color-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--color-grid) 1px, transparent 1px);
+  background-size: var(--grid-size) var(--grid-size);
+}
+
+.loader__receipt {
+  width: min(100%, 320px);
+  padding: var(--space-4) var(--space-4) var(--space-5);
+  background: var(--color-paper-light);
+  border: var(--line);
+  /* Zigzag bottom edge like a torn receipt */
+  clip-path: polygon(
+    0 0, 100% 0, 100% calc(100% - 8px),
+    95% 100%, 90% calc(100% - 8px), 85% 100%, 80% calc(100% - 8px), 75% 100%, 70% calc(100% - 8px),
+    65% 100%, 60% calc(100% - 8px), 55% 100%, 50% calc(100% - 8px), 45% 100%, 40% calc(100% - 8px),
+    35% 100%, 30% calc(100% - 8px), 25% 100%, 20% calc(100% - 8px), 15% 100%, 10% calc(100% - 8px),
+    5% 100%, 0 calc(100% - 8px)
+  );
+}
+
+.loader__head,
+.loader__foot {
+  padding: var(--space-2) 0;
+  border-bottom: var(--line-dashed);
+  text-align: center;
+}
+
+.loader__foot {
+  margin-top: var(--space-3);
+  border-top: var(--line-dashed);
+  border-bottom: none;
+}
+
+.loader__title {
+  margin-top: var(--space-3);
+  font-family: var(--font-label);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.loader__percent {
+  font-variant-numeric: tabular-nums;
+}
+
+.loader__bar {
+  height: 6px;
+  margin: var(--space-2) 0 var(--space-3);
+  border: var(--line);
+}
+
+.loader__bar-fill {
+  height: 100%;
+  background: var(--color-pink);
+  transform: scaleX(var(--progress));
+  transform-origin: left center;
+}
+
+.loader__lines {
+  min-height: 0;
+}
+
+.loader__line {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-size: 10px;
+  line-height: 1.9;
+  text-transform: none;
+  letter-spacing: 0.08em;
+}
+
+.loader__line span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .loader__bar-fill {
+    transition: transform 0.2s linear;
+  }
+
+  /* Each line is printed from the top, like a receipt printer */
+  .loader--printing .loader__line {
+    animation: loader-print 0.18s steps(3) both;
+  }
+
+  .loader.is-done {
+    opacity: 0;
+    transition: opacity 0.4s ease;
+  }
+}
+
+@keyframes loader-print {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
