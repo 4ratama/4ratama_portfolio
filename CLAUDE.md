@@ -29,7 +29,10 @@ npm run preview
 - `src/loader.ts` … ローディング
 - `src/hero/` … ジオラマ（`diorama.ts` / `tilt.ts` / `interact.ts`）
 - `src/scroll/` … スクロール演出（`heroZoom.ts` / `reveal.ts`）
-- `src/content.ts` … 文章データ（日・英）
+- `src/content.ts` … 文章データ（日・英）とコラージュの紙片の配置
+- `src/collage.ts` … コラージュの紙片（ポラロイド・ポスター片・ステッカー・チケット）の生成
+- `src/dom.ts` … DOM 生成の小さなヘルパー
+- `src/styles/collage.css` … 紙片・テープ・ネオンのスタイル
 - `src/styles/tokens.css` … 色・フォント・余白の変数
 - `public/assets/` … 画像素材（`diorama/` `photos/` `paper/` `stickers/` `doodles/`）
 

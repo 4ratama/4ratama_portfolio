@@ -1,5 +1,6 @@
 // All copy lives here, in Japanese and English. Everything is placeholder for now.
 // Do not put personal details here until they are final: this file is public.
+import type { Piece } from './collage';
 
 export type Lang = 'ja' | 'en';
 export type Text = Record<Lang, string>;
@@ -68,6 +69,25 @@ export const content = {
       ],
     },
   },
+
+  // Collage pieces around each section (placeholders until stage 5).
+  collage: {
+    about: [
+      { kind: 'polaroid', tilt: -6, slot: 'slot-a1', text: 'ME, 2026', tape: true },
+      { kind: 'poster', tilt: 4, slot: 'slot-a2' },
+      { kind: 'sticker', tilt: 8, slot: 'slot-a3', text: 'HELLO!', neon: true },
+    ],
+    strengths: [
+      { kind: 'ticket', tilt: -4, slot: 'slot-s1', text: 'ADMIT ONE ✳ NO.02', tape: true, neon: true },
+      { kind: 'sticker', tilt: 6, slot: 'slot-s2', text: '×3' },
+    ],
+    history: [{ kind: 'sticker', tilt: -5, slot: 'slot-h1', text: 'SINCE 20XX' }],
+    works: [
+      { kind: 'poster', tilt: 5, slot: 'slot-w1' },
+      { kind: 'sticker', tilt: -7, slot: 'slot-w2', text: 'NEW', neon: true },
+    ],
+    contact: [],
+  } satisfies Record<SectionId, Piece[]>,
 
   footer: {
     copyright: '© 2026 4ratama',

@@ -164,7 +164,7 @@
   color: var(--color-white);
 }
 
-.works .label {
+.works > .label {
   color: var(--color-white);
 }
 
