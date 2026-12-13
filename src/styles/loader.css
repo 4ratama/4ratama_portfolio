@@ -110,3 +110,16 @@
     clip-path: inset(0 0 0 0);
   }
 }
+
+/* Full bar blinks fast for a moment before the opening (SPEC.md 6.2.9) */
+@media (prefers-reduced-motion: no-preference) {
+  .loader.is-complete .loader__bar-fill {
+    animation: loader-complete 0.1s step-end infinite;
+  }
+}
+
+@keyframes loader-complete {
+  50% {
+    opacity: 0;
+  }
+}

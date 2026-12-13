@@ -7,6 +7,13 @@ export type Text = Record<Lang, string>;
 
 export type SectionId = 'about' | 'strengths' | 'history' | 'works' | 'contact';
 
+// Background video files in public/assets/video/ (SPEC.md 6.2.4).
+export interface VideoSource {
+  mp4: string;
+  webm?: string;
+  poster: string;
+}
+
 export const content = {
   meta: {
     ticketNo: 'No.000126',
@@ -22,6 +29,13 @@ export const content = {
   motion: {
     toggle: { ja: 'アニメーションを止める', en: 'Stop animations' },
   },
+
+  // Background videos per section, e.g. hero: { mp4: 'hero-loop.mp4', webm: 'hero-loop.webm', poster: 'hero-loop.webp' }.
+  // None yet: sections without an entry keep their pattern background.
+  videos: {} as Partial<Record<'hero' | SectionId, VideoSource>>,
+
+  // Footer clock (SPEC.md 6.2.11)
+  clock: 'LOCAL TIME',
 
   // Loading receipt (SPEC.md 5.0)
   loading: {
@@ -94,6 +108,7 @@ export const content = {
     strengths: [
       { kind: 'ticket', tilt: -4, slot: 'slot-s1', text: 'ADMIT ONE ✳ NO.02', tape: true, neon: true },
       { kind: 'sticker', tilt: 6, slot: 'slot-s2', text: '×3' },
+      { kind: 'window', tilt: -2, slot: 'slot-s3', text: 'NOTICE.TXT', note: "DON'T CLOSE ME" },
     ],
     history: [{ kind: 'sticker', tilt: -5, slot: 'slot-h1', text: 'SINCE 20XX' }],
     works: [
