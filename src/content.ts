@@ -5,7 +5,16 @@ import type { Piece } from './collage';
 export type Lang = 'ja' | 'en';
 export type Text = Record<Lang, string>;
 
-export type SectionId = 'about' | 'strengths' | 'history' | 'works' | 'contact';
+export type SectionId =
+  | 'about'
+  | 'strengths'
+  | 'skills'
+  | 'certifications'
+  | 'history'
+  | 'works'
+  | 'making'
+  | 'now'
+  | 'contact';
 
 // Background video files in public/assets/video/ (SPEC.md 6.2.4).
 export interface VideoSource {
@@ -52,6 +61,30 @@ export const content = {
     film: {
       edge: '4RATAMA FILM 400 ▶ SAFETY FILM',
     },
+    receipt: {
+      head: 'SKILL RECEIPT',
+      total: 'TOTAL',
+      items: 'ITEMS',
+      level: { ja: '5段階中', en: 'out of 5' },
+    },
+    ticket: {
+      admit: 'ADMIT ONE',
+    },
+    nowNext: {
+      now: 'NOW',
+      next: 'NEXT',
+      standby: 'STANDBY',
+    },
+    caseStudy: {
+      role: 'ROLE',
+      period: 'PERIOD',
+      tech: 'TECH',
+      problem: 'PROBLEM',
+      approach: 'APPROACH',
+      learned: 'LEARNED',
+      links: 'LINKS',
+      close: { ja: '閉じる', en: 'Close' },
+    },
   },
 
   // Table of contents (SPEC.md 6.2.12)
@@ -96,6 +129,24 @@ export const content = {
         basis: { ja: `根拠${n}`, en: `Basis ${n}` },
       })),
     },
+    // Receipt of skills (SPEC.md 5.9). Level is 1–5.
+    skills: {
+      title: 'Skills',
+      groups: [
+        { name: 'WEB', items: [{ name: 'SKILL A', level: 4 }, { name: 'SKILL B', level: 3 }, { name: 'SKILL C', level: 3 }] },
+        { name: 'PROGRAMMING', items: [{ name: 'SKILL D', level: 3 }, { name: 'SKILL E', level: 2 }] },
+        { name: 'TOOLS', items: [{ name: 'SKILL F', level: 4 }, { name: 'SKILL G', level: 3 }] },
+      ],
+    },
+    // Ticket stubs (SPEC.md 5.10)
+    certifications: {
+      title: 'Certifications',
+      items: [1, 2, 3].map((n) => ({
+        name: `CERTIFICATE ${n}`,
+        score: { ja: `級・スコア${n}`, en: `Grade / score ${n}` },
+        date: '20XX.XX',
+      })),
+    },
     history: {
       title: 'History',
       items: [
@@ -106,10 +157,55 @@ export const content = {
     },
     works: {
       title: 'Works',
+      // Each work opens as a case study (SPEC.md 5.6). Leave `links` empty when there is nothing public.
       items: [1, 2, 3].map((n) => ({
         title: `WORK ${String(n).padStart(2, '0')}`,
         summary: { ja: `作品${n}の概要が入ります。`, en: `Summary of work ${n}.` },
+        role: { ja: '役割が入ります。', en: 'Role goes here.' },
+        period: '20XX.XX – 20XX.XX',
+        tech: ['TECH A', 'TECH B'],
+        problem: { ja: '解決したかった課題が入ります。', en: 'The problem it solves.' },
+        approach: { ja: '工夫したことが入ります。', en: 'What was done and why.' },
+        learned: { ja: '学んだことが入ります。', en: 'What was learned.' },
+        links: [] as { label: string; href: string }[],
       })),
+    },
+    // How this site was made, one film frame per step (SPEC.md 5.11). About the site only.
+    making: {
+      title: 'Making',
+      steps: [
+        {
+          heading: 'SPEC',
+          text: { ja: '仕様書を先に書き、変えるときも仕様から直す。', en: 'Write the spec first, and change it before the code.' },
+          tags: ['SPEC.md', 'CLAUDE.md'],
+        },
+        {
+          heading: 'DESIGN',
+          text: { ja: '8色と4書体に絞り、コラージュとのぞき窓で組み立てる。', en: 'Eight colors, four typefaces, collage and viewfinders.' },
+          tags: ['COLLAGE', 'TYPE'],
+        },
+        {
+          heading: 'BUILD',
+          text: { ja: 'フレームワークなしの TypeScript と、AI との共同開発。', en: 'Plain TypeScript, built together with an AI pair.' },
+          tags: ['VITE', 'TYPESCRIPT', 'CLAUDE CODE'],
+        },
+        {
+          heading: 'SHADER',
+          text: { ja: '背景の歪む模様と紙のジオラマを WebGL で自作。', en: 'Hand-written WebGL for the wobbling patterns and the paper diorama.' },
+          tags: ['THREE.JS', 'GLSL'],
+        },
+        {
+          heading: 'SHIP',
+          text: { ja: 'ブランチと PR で進め、GitHub Pages に自動で公開。', en: 'Branches and pull requests, deployed to GitHub Pages.' },
+          tags: ['GITHUB ACTIONS', 'PAGES'],
+        },
+      ],
+    },
+    // Two camera feeds: what is on now, and what comes next (SPEC.md 5.12)
+    now: {
+      title: 'Now / Next',
+      now: [1, 2].map((n) => ({ ja: `今取り組んでいること${n}`, en: `Current focus ${n}` })),
+      next: [1, 2].map((n) => ({ ja: `これからの目標${n}`, en: `Next goal ${n}` })),
     },
     contact: {
       title: 'Contact',
@@ -138,6 +234,10 @@ export const content = {
       { kind: 'poster', tilt: 5, slot: 'slot-w1' },
       { kind: 'sticker', tilt: -7, slot: 'slot-w2', text: 'NEW', neon: true },
     ],
+    skills: [],
+    certifications: [],
+    making: [],
+    now: [],
     contact: [],
   } satisfies Record<SectionId, Piece[]>,
 

@@ -26,7 +26,7 @@ import { initTyping, prepareTyping } from './motion/typing';
 import { initVideos } from './motion/video';
 import { initFrames } from './motion/frames';
 import { initViewfinder } from './motion/viewfinder';
-import { camName, cctvFrame, filmStrip, scopeFrame } from './frames';
+import { camName, cctvFrame, filmStrip, receipt, scopeFrame, ticketStub } from './frames';
 import { createToc, initToc } from './motion/toc';
 import { reducedMotion } from './motion/state';
 import type { PatternType } from './gl/patternBackground';
@@ -36,15 +36,19 @@ const lang: Lang = 'ja';
 const t = (text: Text) => text[lang];
 
 // Page order (SPEC.md 3). Labels are numbered in this order.
-const order: SectionId[] = ['about', 'strengths', 'history', 'works', 'contact'];
+const order: SectionId[] = ['about', 'strengths', 'skills', 'certifications', 'history', 'works', 'making', 'now', 'contact'];
 
 // Background per section (SPEC.md 4.1.1). `dark` switches outline text to white.
 // `gl` is the shader pattern that replaces the CSS one when WebGL runs (SPEC.md 6.1.1).
 const backgrounds: Record<SectionId, { className: string; dark: boolean; gl?: PatternType }> = {
   about: { className: 'pattern-dots', dark: true, gl: 'dots' },
   strengths: { className: 'pattern-grid', dark: false, gl: 'grid' },
-  history: { className: 'pattern-ruled', dark: false, gl: 'ruled' },
+  skills: { className: 'pattern-stripe', dark: true, gl: 'stripe' },
+  certifications: { className: 'pattern-ruled', dark: false, gl: 'ruled' },
+  history: { className: 'pattern-grid', dark: false, gl: 'grid' },
   works: { className: 'pattern-stripe', dark: true, gl: 'stripe' },
+  making: { className: 'pattern-ruled', dark: false, gl: 'ruled' },
+  now: { className: 'pattern-dots', dark: true, gl: 'dots' },
   contact: { className: '', dark: true },
 };
 
@@ -190,6 +194,45 @@ function renderHistory(): HTMLElement {
   return section('history', [film]);
 }
 
+type WorkItem = (typeof content.sections.works.items)[number];
+
+// Case study inside the work dialog, shown as a camera feed (SPEC.md 5.6).
+function caseStudy(item: WorkItem, close: () => void): HTMLElement {
+  const labels = content.frames.caseStudy;
+  const row = (term: string, value: Child[]) => [el('dt', 'label', [term]), el('dd', '', value)];
+  const rows = [
+    ...row(labels.role, [t(item.role)]),
+    ...row(labels.period, [item.period]),
+    ...row(labels.tech, [el('span', 'case__tags', item.tech.map((tag) => el('span', 'case__tag label', [tag])))]),
+    ...row(labels.problem, [t(item.problem)]),
+    ...row(labels.approach, [t(item.approach)]),
+    ...row(labels.learned, [t(item.learned)]),
+  ];
+  if (item.links.length > 0) {
+    const links = item.links.map((link) => {
+      const a = el('a', '', [link.label]);
+      a.setAttribute('href', link.href);
+      a.setAttribute('target', '_blank');
+      a.setAttribute('rel', 'noopener');
+      return a;
+    });
+    rows.push(...row(labels.links, [el('span', 'case__links', links)]));
+  }
+
+  const closeButton = el('button', 'case__close label', ['×']) as HTMLButtonElement;
+  closeButton.type = 'button';
+  closeButton.setAttribute('aria-label', t(labels.close));
+  closeButton.addEventListener('click', close);
+
+  const index = content.sections.works.items.indexOf(item) + 1;
+  return cctvFrame(camName(index), [
+    closeButton,
+    el('h3', 'case__title', [item.title]),
+    el('p', 'case__summary', [t(item.summary)]),
+    el('dl', 'case__list', rows),
+  ], 'div', 'case');
+}
+
 function renderWorks(): HTMLElement {
   const { works } = content.sections;
   const dialog = el('dialog', 'works__dialog') as HTMLDialogElement;
@@ -208,9 +251,7 @@ function renderWorks(): HTMLElement {
     ]);
     card.setAttribute('type', 'button');
     card.addEventListener('click', () => {
-      dialog.replaceChildren(
-        el('div', 'sheet', [el('p', 'label', [item.title]), el('p', '', [t(item.summary)])]),
-      );
+      dialog.replaceChildren(caseStudy(item, () => dialog.close()));
       dialog.showModal();
     });
 
@@ -241,6 +282,46 @@ function renderContact(): HTMLElement {
   ]);
 }
 
+// Receipt of skills (SPEC.md 5.9)
+function renderSkills(): HTMLElement {
+  return section('skills', [label('skills'), heading('skills'), receipt(content.sections.skills.groups, lang)]);
+}
+
+// Ticket stubs (SPEC.md 5.10)
+function renderCertifications(): HTMLElement {
+  const { items } = content.sections.certifications;
+  const tickets = items.map((item, i) => ticketStub(item.name, t(item.score), item.date, i + 1));
+  return section('certifications', [label('certifications'), heading('certifications'), el('ul', 'tickets', tickets)]);
+}
+
+// How the site was made, as a vertical film (SPEC.md 5.11)
+function renderMaking(): HTMLElement {
+  const { steps } = content.sections.making;
+  const frames = steps.map((step) =>
+    el('li', 'making__step', [
+      el('h3', 'making__heading', [step.heading]),
+      el('p', '', [t(step.text)]),
+      el('span', 'case__tags', step.tags.map((tag) => el('span', 'case__tag label', [tag]))),
+    ]),
+  );
+  const title = el('li', 'history__title', [label('making'), heading('making')]);
+  const film = filmStrip([title, ...frames], false, 'ol', 'making__list');
+  film.dataset.paste = '';
+  return section('making', [film]);
+}
+
+// Two camera feeds, NOW and NEXT (SPEC.md 5.12)
+function renderNow(): HTMLElement {
+  const { now, next } = content.sections.now;
+  const { nowNext } = content.frames;
+  const list = (items: typeof now) => el('ul', 'now__list', items.map((item) => el('li', '', [t(item)])));
+  const feeds = el('div', 'now__feeds', [
+    cctvFrame(nowNext.now, [el('h3', 'now__heading', [nowNext.now]), list(now)], 'div', 'now__feed'),
+    cctvFrame(nowNext.next, [el('h3', 'now__heading', [nowNext.next]), list(next)], 'div', 'now__feed', true),
+  ]);
+  return section('now', [el('div', 'monitor', [label('now'), heading('now'), feeds])]);
+}
+
 function renderFooter(): void {
   const footer = document.querySelector<HTMLElement>('#site-footer')!;
   const barcode = el('div', 'barcode');
@@ -254,8 +335,12 @@ function renderFooter(): void {
 const renderers: Record<SectionId, () => HTMLElement> = {
   about: renderAbout,
   strengths: renderStrengths,
+  skills: renderSkills,
+  certifications: renderCertifications,
   history: renderHistory,
   works: renderWorks,
+  making: renderMaking,
+  now: renderNow,
   contact: renderContact,
 };
 
