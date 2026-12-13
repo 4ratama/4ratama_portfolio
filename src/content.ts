@@ -23,7 +23,8 @@ export const content = {
   // History is optional (SPEC.md 5.5), so it is not in the menu yet.
   nav: ['about', 'strengths', 'works', 'contact'] as SectionId[],
 
-  band: 'SELF INTRODUCTION ✳ 2026 ✳ 4RATAMA ✳ ',
+  // The separator was ✳; changed to ● (SPEC.md 5.8).
+  band: 'SELF INTRODUCTION ● 2026 ● 4RATAMA ● ',
 
   // Play / pause button for automatic animations (SPEC.md 6.1.3)
   motion: {

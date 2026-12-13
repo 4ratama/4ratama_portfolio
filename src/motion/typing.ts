@@ -83,7 +83,9 @@ export function initTyping(): void {
         else typeIn(node);
       });
     },
-    { threshold: 0.4 },
+    // Huge outline words are mostly clipped by their section, so a ratio threshold would never
+    // be met. Start once any part is 20% above the bottom of the screen instead.
+    { rootMargin: '0px 0px -20% 0px', threshold: 0 },
   );
   document.querySelectorAll('.type-heading, .barcode-mini').forEach((node) => observer.observe(node));
 }

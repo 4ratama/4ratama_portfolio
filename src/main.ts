@@ -58,7 +58,8 @@ function label(id: SectionId): HTMLElement {
 
 function section(id: SectionId, children: Child[]): HTMLElement {
   const { className, dark, gl } = backgrounds[id];
-  const outline = el('span', `outline-text section__outline${dark ? ' outline-text--white' : ''}`, [
+  // Typed in like the headings when scrolled into view (SPEC.md 6.2.1).
+  const outline = el('span', `outline-text section__outline type-heading${dark ? ' outline-text--white' : ''}`, [
     content.sections[id].title.toUpperCase(),
   ]);
   outline.setAttribute('aria-hidden', 'true');
@@ -117,7 +118,7 @@ function renderHero(): HTMLElement {
   const words = el(
     'div',
     'hero__words',
-    hero.words.map((word) => el('span', 'outline-text', [word])),
+    hero.words.map((word) => el('span', 'outline-text type-heading', [word])),
   );
   words.setAttribute('aria-hidden', 'true');
   setDepth(words, -0.6);

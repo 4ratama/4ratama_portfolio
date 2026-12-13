@@ -1,21 +1,20 @@
 /* Added motion (SPEC.md 6.1). Everything that moves on its own stops when
    <html data-motion="paused"> is set, and nothing moves with reduced motion. */
 
-/* ---------- 6.1.1 Shader background ---------- */
-.gl-background {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  display: block;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
+/* ---------- 6.1.1 Shader background ----------
+   One canvas per section, behind the section's content (z-index -1 inside the isolated section).
+   The CSS pattern of the section stays underneath as the fallback. */
+[data-gl-pattern] {
+  isolation: isolate;
 }
 
-/* Once the shader runs, sections with a GL pattern let it show through. */
-.has-gl-background [data-gl-pattern] {
-  background-color: transparent;
-  background-image: none;
+.gl-pattern {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  display: block;
+  pointer-events: none;
 }
 
 /* ---------- 6.1.2 Page frame left by the opening ---------- */
@@ -417,8 +416,9 @@
 /* ---------- 6.2.12 Table of contents ---------- */
 .toc {
   position: fixed;
-  left: var(--space-4);
-  bottom: var(--space-4);
+  /* Phones and tablets: top right, just below the header (SPEC.md 6.2.12) */
+  top: calc(var(--header-height) + var(--space-3));
+  right: var(--space-4);
   z-index: 90;
   padding: var(--space-2) var(--space-3);
   background: var(--color-paper-light);
@@ -508,7 +508,7 @@
   }
 }
 
-/* Phones and tablets: only the current line, at the bottom left */
+/* Phones and tablets: only the current line, at the top right */
 @media (max-width: 1023px) {
   .toc__heading,
   .toc__item:not(.is-current) {
@@ -523,8 +523,8 @@
   }
 
   .toc {
-    top: calc(var(--header-height) + var(--space-3));
-    bottom: auto;
+    left: var(--space-4);
+    right: auto;
     width: calc(var(--toc-gutter) - var(--space-4) * 2);
   }
 
