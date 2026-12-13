@@ -18,6 +18,11 @@ export const content = {
 
   band: 'SELF INTRODUCTION ✳ 2026 ✳ 4RATAMA ✳ ',
 
+  // Play / pause button for automatic animations (SPEC.md 6.1.3)
+  motion: {
+    toggle: { ja: 'アニメーションを止める', en: 'Stop animations' },
+  },
+
   // Loading receipt (SPEC.md 5.0)
   loading: {
     title: 'NOW LOADING…',

@@ -41,9 +41,7 @@
   pointer-events: none;
 }
 
-.collage .piece {
-  position: absolute;
-}
+/* Pieces are positioned by their wrapper (.piece-wrap, motion.css). */
 
 .has-collage {
   padding-top: 260px;

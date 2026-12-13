@@ -34,13 +34,27 @@ function body(piece: Piece): HTMLElement[] {
   }
 }
 
+// Parallax depth per kind (SPEC.md 6.1.6): posters sit behind, stickers in front.
+const depthByKind: Record<PieceKind, number> = {
+  poster: -0.5,
+  polaroid: 0.5,
+  ticket: 0.6,
+  sticker: 1,
+};
+
+// The wrapper holds the slot position and the parallax; the piece inside is pasted (reveal.ts).
 export function renderPiece(piece: Piece): HTMLElement {
-  const node = el('div', `piece piece--${piece.kind} ${piece.slot}${piece.neon ? ' neon' : ''}`, body(piece));
+  const node = el('div', `piece piece--${piece.kind}${piece.neon ? ' neon' : ''}`, body(piece));
   node.style.setProperty('--tilt', `${piece.tilt}deg`);
   node.dataset.paste = '';
   if (piece.tape) node.append(tape());
-  node.setAttribute('aria-hidden', 'true');
-  return node;
+
+  const depth = depthByKind[piece.kind];
+  const wrap = el('div', `piece-wrap ${piece.slot}`, [node]);
+  wrap.dataset.depth = String(depth);
+  wrap.style.setProperty('--depth', String(depth));
+  wrap.setAttribute('aria-hidden', 'true');
+  return wrap;
 }
 
 export function renderCollage(pieces: Piece[]): HTMLElement {
