@@ -10,7 +10,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { createLoader } from './loader';
 import { layers } from './hero/layers';
 import { content, type Lang, type SectionId, type Text } from './content';
-import { renderCollage } from './collage';
+import { renderCollage, type Piece } from './collage';
 import { dashedCross, el, miniBarcode, type Child } from './dom';
 import { initReveal } from './scroll/reveal';
 import { initParallax } from './scroll/parallax';
@@ -73,11 +73,12 @@ function section(id: SectionId, children: Child[]): HTMLElement {
   outline.setAttribute('aria-hidden', 'true');
   setDepth(outline, -1);
 
-  const pieces = content.collage[id];
-  const collage = pieces.length > 0 ? [renderCollage(pieces)] : [];
-  const node = el('section', `section ${id} ${className}${pieces.length > 0 ? ' has-collage' : ''}`, [
+  const pieces: Piece[] = content.collage[id];
+  // Only edge pieces need the band above the sheet; PC-only pieces sit in their own column.
+  const hasEdgePieces = pieces.some((piece) => !piece.wide);
+  const node = el('section', `section ${id} ${className}${hasEdgePieces ? ' has-collage' : ''}`, [
     outline,
-    ...collage,
+    ...renderCollage(pieces),
     ...children,
   ]);
   node.id = id;
@@ -130,12 +131,28 @@ function renderHero(): HTMLElement {
 
   const corners = hero.corners.map((text) => el('span', 'hero__corner label', [text]));
 
+  // Spec card beside the diorama on wide screens (SPEC.md 5.2). Decoration only.
+  const specRows: [string, string][] = [
+    ...hero.spec,
+    [hero.specLayers, String(layers.length).padStart(2, '0')],
+    [hero.specDate, __BUILD_DATE__],
+  ];
+  const spec = el('div', 'hero__spec', [
+    el('p', 'hero__spec-head label', [hero.specTitle]),
+    el('dl', 'hero__spec-list', specRows.flatMap(([term, value]) => [el('dt', 'label', [term]), el('dd', 'label', [value])])),
+    miniBarcode(meta.ticketNo, 30),
+  ]);
+  spec.setAttribute('aria-hidden', 'true');
+  setDepth(spec, 0.4);
+
   const node = el('section', 'section hero pattern-grid', [
     words,
     stage,
     el('h1', 'hero__name type-heading', [meta.name]),
     el('p', 'visually-hidden', [t(hero.description)]),
     ...corners,
+    spec,
+    ...renderCollage(hero.collage),
   ]);
   node.id = 'hero';
   node.dataset.glPattern = 'grid';

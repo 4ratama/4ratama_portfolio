@@ -14,6 +14,8 @@
   justify-content: space-between;
   padding-bottom: var(--space-1);
   border-bottom: var(--line-dashed);
+  /* One line on phones too, so the nav stays inside the header height */
+  white-space: nowrap;
 }
 
 .site-header__nav ul {
@@ -31,9 +33,10 @@
 }
 
 /* ---------- Section base ---------- */
+/* 64px above and below on every screen (SPEC.md 4.5) */
 .section {
   position: relative;
-  padding: var(--space-7) var(--space-3);
+  padding: var(--space-6) var(--space-3);
   overflow: hidden;
 }
 
@@ -84,7 +87,7 @@
   top: 50%;
   left: 50%;
   /* Fit both width and height, keeping the diorama bounds (layers.ts) */
-  width: min(88cqw, 86cqh * 4.4 / 5.8);
+  width: min(96cqw, 96cqh * 4.4 / 5.8);
   aspect-ratio: 4.4 / 5.8;
   translate: -50% -50%;
 }
@@ -108,6 +111,22 @@
   align-self: flex-end;
 }
 
+/* Phones: bigger words close the gaps above and below the diorama (SPEC.md 5.2) */
+@media (max-width: 767px) {
+  .hero__words {
+    padding-top: var(--space-5);
+    font-size: 28vw;
+  }
+
+  .hero__words .outline-text {
+    font-size: inherit;
+  }
+
+  .site-header .site-header__ticket {
+    gap: var(--space-2);
+  }
+}
+
 .hero__name {
   position: absolute;
   bottom: var(--space-6);
@@ -125,6 +144,44 @@
 .hero__corner:nth-of-type(2) { top: calc(var(--header-height) + var(--space-2)); right: var(--space-3); }
 .hero__corner:nth-of-type(3) { bottom: var(--space-3); left: var(--space-3); }
 .hero__corner:nth-of-type(4) { bottom: var(--space-3); right: var(--space-3); }
+
+/* Spec card left of the diorama, PC only (SPEC.md 5.2) */
+.hero__spec {
+  display: none;
+}
+
+@media (min-width: 1200px) {
+  .hero__spec {
+    position: absolute;
+    bottom: 20%;
+    left: var(--space-5);
+    z-index: 1;
+    display: block;
+    width: 250px;
+    padding: var(--space-3);
+    background: var(--color-paper-light);
+    border: var(--line);
+    rotate: -3deg;
+  }
+}
+
+.hero__spec-head {
+  padding-bottom: var(--space-2);
+  border-bottom: var(--line-dashed);
+}
+
+.hero__spec-list {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-1) var(--space-3);
+  margin-bottom: var(--space-2);
+  padding: var(--space-2) 0;
+  border-bottom: var(--line-dashed);
+}
+
+.hero__spec-list dd {
+  text-align: right;
+}
 
 /* ---------- Band text (SPEC.md 5.8) ---------- */
 .band {

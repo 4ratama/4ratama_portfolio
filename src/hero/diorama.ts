@@ -79,8 +79,12 @@ function createWebGLDiorama(container: HTMLElement, manager: LoadingManager, { r
     camera.aspect = w / h;
     const vFov = MathUtils.degToRad(camera.fov);
     const fitHeight = bounds.height / 2 / Math.tan(vFov / 2);
-    const fitWidth = bounds.width / 2 / (Math.tan(vFov / 2) * camera.aspect);
-    camera.position.set(0, 0, Math.max(fitHeight, fitWidth) * 1.08 + 1.2);
+    // On tall phone screens the width decides the size, so let the outer edges bleed a little.
+    const bleed = camera.aspect < bounds.width / bounds.height ? 0.92 : 1;
+    const fitWidth = (bounds.width * bleed) / 2 / (Math.tan(vFov / 2) * camera.aspect);
+    // Tight fit, so the diorama fills the hero (SPEC.md 5.2). The small extra distance keeps
+    // the front layers, which look larger in perspective, inside the screen.
+    camera.position.set(0, 0, Math.max(fitHeight, fitWidth) + 0.5);
     camera.lookAt(0, 0, 0);
     camera.updateProjectionMatrix();
     render();
