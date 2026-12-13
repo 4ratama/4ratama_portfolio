@@ -1,0 +1,153 @@
+/* Collage pieces, tape and neon (SPEC.md 4.1, 6). Placeholders until stage 5. */
+
+/* Final pasted state lives in CSS, so reduced motion shows it without any JS. */
+[data-paste] {
+  position: relative;
+  rotate: var(--tilt, 0deg);
+}
+
+/* ---------- Tape ---------- */
+.tape {
+  position: absolute;
+  top: -11px;
+  left: 50%;
+  width: 84px;
+  height: 22px;
+  translate: -50% 0;
+  rotate: -4deg;
+  background: var(--color-lime);
+  opacity: 0.75;
+  transform-origin: left center;
+  pointer-events: none;
+}
+
+/* ---------- Neon: one per screen. pink, lime on the pink About (SPEC.md 4.2) ---------- */
+.neon {
+  --neon: 1;
+  --neon-color: var(--color-pink);
+  box-shadow:
+    0 0 0 calc(var(--neon) * 2px) var(--neon-color),
+    0 0 calc(var(--neon) * 18px) calc(var(--neon) * 2px) var(--neon-color);
+}
+
+.about .neon {
+  --neon-color: var(--color-lime);
+}
+
+/* ---------- Layout: pieces sit on a band above the sheet, or to its right on wide screens ---------- */
+.collage {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.collage .piece {
+  position: absolute;
+}
+
+.has-collage {
+  padding-top: 260px;
+}
+
+.sheet {
+  z-index: 1;
+}
+
+.slot-a1 { top: 32px; left: 16px; }
+.slot-a2 { top: 56px; left: 170px; }
+.slot-a3 { top: 150px; right: 20px; }
+.slot-s1 { top: 72px; left: 20px; }
+.slot-s2 { top: 150px; right: 32px; }
+.slot-h1 { top: 96px; right: 32px; }
+.slot-w1 { top: 40px; right: 24px; }
+.slot-w2 { top: 150px; right: 140px; }
+
+@media (min-width: 1024px) {
+  .has-collage {
+    padding-top: var(--space-7);
+  }
+
+  /* The sheet is at most 560px wide on the left; pieces use the space to its right. */
+  .slot-a1 { top: 120px; left: 720px; }
+  .slot-a2 { top: 200px; left: 960px; }
+  .slot-a3 { top: 440px; left: 820px; }
+  .slot-s1 { top: 160px; left: 720px; }
+  .slot-s2 { top: 340px; left: 980px; }
+  .slot-h1 { top: 160px; left: 760px; }
+  .slot-w1 { top: 60px; left: auto; right: 10vw; }
+  .slot-w2 { top: 80px; left: auto; right: calc(10vw + 200px); }
+
+  .works.has-collage {
+    padding-top: var(--space-7);
+  }
+}
+
+/* ---------- Pieces ---------- */
+.piece--polaroid {
+  width: 140px;
+  padding: 8px 8px 0;
+  background: var(--color-white);
+  border: var(--line);
+}
+
+.polaroid__photo {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  background: var(--color-paper);
+  border: var(--line-dashed);
+}
+
+.polaroid__caption {
+  display: block;
+  padding: var(--space-2) 0;
+  text-align: center;
+}
+
+.piece--poster {
+  width: 120px;
+  height: 160px;
+  background-color: var(--color-blue);
+  background-image: radial-gradient(var(--color-ink) 1.5px, transparent 2px);
+  background-size: 8px 8px;
+  /* Torn edges */
+  clip-path: polygon(0 4%, 18% 0, 40% 3%, 64% 0, 100% 2%, 97% 30%, 100% 58%, 96% 100%, 70% 97%, 42% 100%, 14% 96%, 0 100%, 3% 62%, 0 34%);
+}
+
+.piece--sticker {
+  display: grid;
+  place-items: center;
+  width: 92px;
+  height: 92px;
+  padding: var(--space-2);
+  background: var(--color-lime);
+  border: 3px solid var(--color-white);
+  border-radius: 50%;
+  text-align: center;
+}
+
+.piece--ticket {
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-paper-light);
+  border: var(--line);
+  outline: 1px dashed var(--color-ink);
+  outline-offset: -6px;
+  white-space: nowrap;
+}
+
+/* Sticker on the pink About uses ink so it does not vanish against lime neon */
+.about .piece--sticker {
+  background: var(--color-ink);
+  color: var(--color-white);
+}
+
+@media (min-width: 1024px) {
+  .piece--polaroid { width: 200px; }
+  .piece--poster { width: 160px; height: 220px; }
+  .piece--sticker { width: 110px; height: 110px; }
+}
+
+/* ---------- Works cards are pasted pieces too ---------- */
+.works__item {
+  list-style: none;
+}

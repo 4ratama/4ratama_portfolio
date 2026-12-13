@@ -2,7 +2,11 @@
 import './styles/tokens.css';
 import './styles/base.css';
 import './styles/sections.css';
+import './styles/collage.css';
 import { content, type Lang, type SectionId, type Text } from './content';
+import { renderCollage } from './collage';
+import { el, type Child } from './dom';
+import { initReveal } from './scroll/reveal';
 
 // Language switching comes in stage 6 (SPEC.md 6.5).
 const lang: Lang = 'ja';
@@ -20,15 +24,6 @@ const backgrounds: Record<SectionId, { className: string; dark: boolean }> = {
   contact: { className: '', dark: true },
 };
 
-type Child = Node | string;
-
-function el(tag: string, className = '', children: Child[] = []): HTMLElement {
-  const node = document.createElement(tag);
-  if (className) node.className = className;
-  node.append(...children);
-  return node;
-}
-
 function label(id: SectionId): HTMLElement {
   const no = String(order.indexOf(id) + 1).padStart(2, '0');
   return el('p', 'label', [`${content.sections[id].title} — ${no}`]);
@@ -41,9 +36,25 @@ function section(id: SectionId, children: Child[]): HTMLElement {
   ]);
   outline.setAttribute('aria-hidden', 'true');
 
-  const node = el('section', `section ${id} ${className}`, [outline, ...children]);
+  const pieces = content.collage[id];
+  const collage = pieces.length > 0 ? [renderCollage(pieces)] : [];
+  const node = el('section', `section ${id} ${className}${pieces.length > 0 ? ' has-collage' : ''}`, [
+    outline,
+    ...collage,
+    ...children,
+  ]);
   node.id = id;
+  node.dataset.pasteGroup = '';
   node.setAttribute('aria-labelledby', `${id}-heading`);
+  return node;
+}
+
+// Body text sheet. It is pasted like the other pieces but ends untilted (SPEC.md 4.3).
+function sheet(children: Child[]): HTMLElement {
+  const tape = el('span', 'tape');
+  tape.setAttribute('aria-hidden', 'true');
+  const node = el('div', 'sheet', [...children, tape]);
+  node.dataset.paste = '';
   return node;
 }
 
@@ -105,7 +116,7 @@ function renderBand(): HTMLElement {
 function renderAbout(): HTMLElement {
   const { about } = content.sections;
   return section('about', [
-    el('div', 'sheet', [
+    sheet([
       label('about'),
       heading('about'),
       el('p', 'about__catch', [t(about.catch)]),
@@ -125,7 +136,7 @@ function renderStrengths(): HTMLElement {
     ]),
   );
   return section('strengths', [
-    el('div', 'sheet', [label('strengths'), heading('strengths'), el('ol', 'strengths__list', items)]),
+    sheet([label('strengths'), heading('strengths'), el('ol', 'strengths__list', items)]),
   ]);
 }
 
@@ -135,7 +146,7 @@ function renderHistory(): HTMLElement {
     el('li', 'history__item', [el('span', 'label', [item.date]), el('span', '', [t(item.text)])]),
   );
   return section('history', [
-    el('div', 'sheet', [label('history'), heading('history'), el('ul', 'history__list', items)]),
+    sheet([label('history'), heading('history'), el('ul', 'history__list', items)]),
   ]);
 }
 
@@ -148,7 +159,10 @@ function renderWorks(): HTMLElement {
     if (event.target === dialog) dialog.close();
   });
 
-  const cards = works.items.map((item) => {
+  // Card tilts alternate within ±2–8 degrees (SPEC.md 6).
+  const tilts = [-3, 2, -2];
+
+  const cards = works.items.map((item, i) => {
     const card = el('button', 'works__card', [
       el('div', 'works__thumb'),
       el('p', 'label', [item.title]),
@@ -161,7 +175,13 @@ function renderWorks(): HTMLElement {
       );
       dialog.showModal();
     });
-    return el('li', '', [card]);
+
+    const tape = el('span', 'tape');
+    tape.setAttribute('aria-hidden', 'true');
+    const piece = el('li', 'works__item', [card, tape]);
+    piece.style.setProperty('--tilt', `${tilts[i % tilts.length]}deg`);
+    piece.dataset.paste = '';
+    return piece;
   });
 
   return section('works', [label('works'), heading('works'), el('ul', 'works__list', cards), dialog]);
@@ -203,3 +223,4 @@ document
   .querySelector<HTMLElement>('#app')!
   .append(renderHero(), ...order.flatMap((id) => [renderBand(), renderers[id]()]));
 renderFooter();
+initReveal();
