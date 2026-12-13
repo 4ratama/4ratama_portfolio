@@ -1,0 +1,44 @@
+# 4ratama_portfolio
+
+自己紹介ポートフォリオサイト。仕様はすべて `SPEC.md` にある。実装の前に該当する節を読むこと。
+
+経歴・趣味などの個人情報は `PRIVATE.md` にある（`.gitignore` で除外。リポジトリは PUBLIC）。個人情報は `SPEC.md`・`CLAUDE.md`・コミットメッセージ・PR に書かない。
+
+## 技術スタック
+
+- Vite + TypeScript（フレームワークなし）
+- Three.js（ヒーローの紙のジオラマのみ）
+- GSAP + ScrollTrigger（スクロール連動）
+- Google Fonts: Archivo Black / Space Mono / Zen Kaku Gothic New / Shippori Mincho B1
+- ホスティング: GitHub Pages（`base: '/4ratama_portfolio/'`）
+
+上記以外のライブラリ・パッケージは、追加する前に必ず確認する。
+
+## コマンド（PowerShell）
+
+```powershell
+npm install
+npm run dev
+npm run build
+npm run preview
+```
+
+## 構成
+
+- `src/main.ts` … エントリー
+- `src/loader.ts` … ローディング
+- `src/hero/` … ジオラマ（`diorama.ts` / `tilt.ts` / `interact.ts`）
+- `src/scroll/` … スクロール演出（`heroZoom.ts` / `reveal.ts`）
+- `src/content.ts` … 文章データ（日・英）
+- `src/styles/tokens.css` … 色・フォント・余白の変数
+- `public/assets/` … 画像素材（`diorama/` `photos/` `paper/` `stickers/` `doodles/`）
+
+## ルール
+
+- 色・フォントは `tokens.css` の変数だけを使う。値を直接書かない（色は SPEC.md 4.2 の8色のみ）。
+- 文章は `content.ts` に置き、コンポーネントに直接書かない。
+- 素材のファイル名は小文字の英数字とハイフンのみ（例: `diorama-01-back-paper.webp`）。
+- `prefers-reduced-motion` への対応を、動きを追加するたびに入れる。
+- 仕様を変えるときは、先に `SPEC.md` を更新してから実装する。
+- ブランチを切って作業し、PR を作る。main へ直接 push しない（例外はリポジトリ作成直後の初回コミット1回のみ。SPEC.md 9.2）。
+- コード内コメントとコミットメッセージは英語。
