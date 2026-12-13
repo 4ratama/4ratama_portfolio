@@ -6,12 +6,18 @@
   inset: 0;
   z-index: 5;
   overflow: hidden;
+  pointer-events: none;
+}
+
+/* Paper and grid behind the board. Fades out after the drop, leaving the pile on the diorama. */
+.hero-collage__paper {
+  position: absolute;
+  inset: 0;
   background: var(--color-paper);
   background-image:
     linear-gradient(var(--color-grid) 1px, transparent 1px),
     linear-gradient(90deg, var(--color-grid) 1px, transparent 1px);
   background-size: 48px 48px;
-  pointer-events: none;
 }
 
 /* Reduced motion: the collage is its own still section before the hero. */
@@ -228,4 +234,28 @@
   fill: none;
   stroke: var(--color-ink);
   stroke-width: 2;
+}
+
+/* ---------- Pieces that landed in a section (SPEC.md 5.2.1) ---------- */
+/* First child of the section, so the section's own content paints over it. */
+.travel {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.travel__piece {
+  --collage-shadow: color-mix(in srgb, var(--color-ink) 35%, transparent);
+  position: absolute;
+  top: var(--top);
+  right: var(--right);
+  width: var(--size);
+}
+
+/* Phones: smaller, peeking in from the right edge */
+@media (max-width: 767px) {
+  .travel__piece {
+    width: min(var(--size), 30vw);
+    right: calc(var(--right) - 8vw);
+  }
 }

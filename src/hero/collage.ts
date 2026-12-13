@@ -1,6 +1,6 @@
 // Hero collage (SPEC.md 5.2.1): one 1440 x 900 picture of travel cut-outs laid over the hero.
 // It is scaled to cover its box. The pieces fall away on scroll (src/scroll/collageDrop.ts).
-import { content } from '../content';
+import { content, type SectionId } from '../content';
 import { el } from '../dom';
 
 type MarkColor = 'ink' | 'pink';
@@ -25,6 +25,9 @@ export type HeroCollageItem =
       // The suitcase leans back, as if seen from below.
       lowAngle?: boolean;
       marks?: CollageMark[];
+      // Section the piece lands in after it falls out of the hero (SPEC.md 5.2.1).
+      // top: % down the section. right: % in from the right edge. size: width in px on PC.
+      goto: { section: SectionId; top: number; right: number; size: number; rot: number };
     }
   | { type: 'circle'; x: number; y: number; size: number; color: 'pink' | 'lime' }
   | { type: 'mask'; x: number; y: number; rot: number }
@@ -41,8 +44,16 @@ export interface HeroCollage {
   // Colour fields that fade out once the pieces are gone.
   backdrop: HTMLElement[];
   images: HTMLImageElement[];
-  // Board px needed for a piece at the top of the board to leave the screen at the bottom.
-  fallDistance(): number;
+  // Where the board sits on screen, for working out where falling pieces land.
+  view(): CollageView;
+}
+
+export interface CollageView {
+  scale: number;
+  // Screen edges in board px.
+  left: number;
+  right: number;
+  bottom: number;
 }
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -137,6 +148,47 @@ const planeMarkup =
   '<path class="collage-plane__windows" d="M-30 -2 H28 M-30 2 H28"/>' +
   '<path class="collage-plane__outline" d="M-52 0 Q-48 -7 -38 -7 L40 -6 Q54 -5 56 0 Q54 5 40 6 L-38 7 Q-48 7 -52 0 Z"/>';
 
+
+type PieceItem = Extract<HeroCollageItem, { type: 'piece' }>;
+
+// One cut-out with its marks. Used on the hero board and again where it lands in a section.
+function buildPiece(item: PieceItem, index: number, className = 'collage-piece'): { node: HTMLElement; img: HTMLImageElement } {
+  const node = el('div', className);
+  if (item.flip) node.classList.add('collage-piece--flip');
+  if (item.lowAngle) node.classList.add('collage-piece--low-angle');
+  const img = document.createElement('img');
+  img.className = `collage-piece__img${item.tone ? ` collage-piece__img--${item.tone}` : ''}`;
+  img.src = assetUrl(item.file);
+  img.alt = '';
+  img.decoding = 'async';
+  img.draggable = false;
+  node.append(img);
+  item.marks?.forEach((mark, i) => node.append(renderMark(mark, index * 31 + i + 7)));
+  return { node, img };
+}
+
+// The pieces that land in one section, as an aria-hidden layer behind its content.
+export function renderSectionPieces(section: SectionId): HTMLElement | null {
+  const items = (content.heroCollage.items as HeroCollageItem[])
+    .map((item, index) => ({ item, index }))
+    .filter((entry): entry is { item: PieceItem; index: number } => entry.item.type === 'piece' && entry.item.goto.section === section);
+  if (items.length === 0) return null;
+
+  const layer = el('div', 'travel');
+  layer.setAttribute('aria-hidden', 'true');
+  items.forEach(({ item, index }) => {
+    const { node, img } = buildPiece(item, index, 'collage-piece travel__piece');
+    img.loading = 'lazy';
+    const { top, right, size, rot } = item.goto;
+    node.style.setProperty('--top', `${top}%`);
+    node.style.setProperty('--right', `${right}%`);
+    node.style.setProperty('--size', `${size}px`);
+    node.style.rotate = `${rot}deg`;
+    layer.append(node);
+  });
+  return layer;
+}
+
 export function renderHeroCollage(): HeroCollage {
   const { width, height, items, label } = content.heroCollage;
   const board = el('div', 'hero-collage__board');
@@ -168,7 +220,8 @@ export function renderHeroCollage(): HeroCollage {
       case 'stream':
         node = el('div', 'collage-svg');
         node.append(svg(`0 0 ${width} ${height}`, 'collage-stream', streamMarkup()));
-        pieces.push(node);
+        // Lines span the whole board, so they fade with the backdrop instead of falling.
+        backdrop.push(node);
         break;
       case 'mask':
         node = maskChip('collage-mask--pink collage-mask--loose');
@@ -189,20 +242,11 @@ export function renderHeroCollage(): HeroCollage {
         break;
       }
       case 'piece': {
-        node = el('div', 'collage-piece');
+        const built = buildPiece(item, index);
+        node = built.node;
         place(node, item.x, item.y, item.rot);
         node.style.width = `${item.w}px`;
-        if (item.flip) node.classList.add('collage-piece--flip');
-        if (item.lowAngle) node.classList.add('collage-piece--low-angle');
-        const img = document.createElement('img');
-        img.className = `collage-piece__img${item.tone ? ` collage-piece__img--${item.tone}` : ''}`;
-        img.src = assetUrl(item.file);
-        img.alt = '';
-        img.decoding = 'async';
-        img.draggable = false;
-        node.append(img);
-        item.marks?.forEach((mark, i) => node.append(renderMark(mark, index * 31 + i + 7)));
-        images.push(img);
+        images.push(built.img);
         pieces.push(node);
         break;
       }
@@ -210,25 +254,37 @@ export function renderHeroCollage(): HeroCollage {
     board.append(node);
   });
 
-  const root = el('div', 'hero-collage', [board]);
+  // The paper is its own layer so it can fade and leave the pile of pieces on the diorama.
+  const paper = el('div', 'hero-collage__paper');
+  const root = el('div', 'hero-collage', [paper, board]);
   root.setAttribute('aria-hidden', 'true');
+  backdrop.unshift(paper);
 
-  // Fit the whole board in the box and centre it sideways. Nothing is cropped; the paper and the ground
-  // band continue past the board's edges to fill the rest (SPEC.md 5.2.1).
+  // Fit the whole board below the fixed header and centre it sideways. Leftover height goes
+  // mostly below, as more ground, so phones get no big gap at the top (SPEC.md 5.2.1).
   let scale = 1;
+  let offsetX = 0;
+  let offsetY = 0;
   const fit = () => {
     const { clientWidth: w, clientHeight: h } = root;
     if (w === 0 || h === 0) return;
-    scale = Math.min(w / width, h / height);
-    // Leftover height goes mostly above, as paper sky; a little stays below as ground.
-    board.style.transform = `translate(${(w - width * scale) / 2}px, ${(h - height * scale) * 0.7}px) scale(${scale})`;
+    const header = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-height')) || 0;
+    const room = Math.max(1, h - header);
+    scale = Math.min(w / width, room / height);
+    offsetX = (w - width * scale) / 2;
+    offsetY = header + (room - height * scale) * 0.15;
+    board.style.transform = `translate(${offsetX}px, ${offsetY}px) scale(${scale})`;
   };
   new ResizeObserver(fit).observe(root);
 
-  // Screen height in board px, plus room for the tallest piece.
-  const fallDistance = () => root.clientHeight / scale + height;
+  const view = (): CollageView => ({
+    scale,
+    left: -offsetX / scale,
+    right: (root.clientWidth - offsetX) / scale,
+    bottom: (root.clientHeight - offsetY) / scale,
+  });
 
-  return { root, pieces, backdrop, images, fallDistance };
+  return { root, pieces, backdrop, images, view };
 }
 
 // Resolves when the image has loaded or failed, so the loader can count it either way.
