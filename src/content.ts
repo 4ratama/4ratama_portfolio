@@ -38,6 +38,22 @@ export const content = {
   // Footer clock (SPEC.md 6.2.11)
   clock: 'LOCAL TIME',
 
+  // Section frames (SPEC.md 6.3). Readouts are decoration.
+  frames: {
+    scope: {
+      readouts: ['ZOOM 8.0×', 'F/5.6', 'DIST 4.2M'],
+      focus: 'FOCUS',
+    },
+    cctv: {
+      cam: 'CAM',
+      rec: 'REC',
+      live: 'LIVE',
+    },
+    film: {
+      edge: '4RATAMA FILM 400 ▶ SAFETY FILM',
+    },
+  },
+
   // Table of contents (SPEC.md 6.2.12)
   toc: {
     heading: 'CONTENTS',
