@@ -151,8 +151,13 @@ const planeMarkup =
 
 type PieceItem = Extract<HeroCollageItem, { type: 'piece' }>;
 
+// A piece that only lives in a section, never on the hero board (SPEC.md 5.2.1).
+export type TravelItem = Pick<PieceItem, 'file' | 'goto'> & Partial<Pick<PieceItem, 'marks' | 'tone' | 'flip'>>;
+
+type PieceLook = Pick<PieceItem, 'file'> & Partial<Pick<PieceItem, 'flip' | 'lowAngle' | 'tone' | 'marks'>>;
+
 // One cut-out with its marks. Used on the hero board and again where it lands in a section.
-function buildPiece(item: PieceItem, index: number, className = 'collage-piece'): { node: HTMLElement; img: HTMLImageElement } {
+function buildPiece(item: PieceLook, index: number, className = 'collage-piece'): { node: HTMLElement; img: HTMLImageElement } {
   const node = el('div', className);
   if (item.flip) node.classList.add('collage-piece--flip');
   if (item.lowAngle) node.classList.add('collage-piece--low-angle');
@@ -169,9 +174,13 @@ function buildPiece(item: PieceItem, index: number, className = 'collage-piece')
 
 // The pieces that land in one section, as an aria-hidden layer behind its content.
 export function renderSectionPieces(section: SectionId): HTMLElement | null {
-  const items = (content.heroCollage.items as HeroCollageItem[])
+  const fromHero = (content.heroCollage.items as HeroCollageItem[])
     .map((item, index) => ({ item, index }))
     .filter((entry): entry is { item: PieceItem; index: number } => entry.item.type === 'piece' && entry.item.goto.section === section);
+  const extras = (content.travelExtras as TravelItem[])
+    .map((item, i) => ({ item, index: 1000 + i }))
+    .filter(({ item }) => item.goto.section === section);
+  const items: { item: TravelItem; index: number }[] = [...fromHero, ...extras];
   if (items.length === 0) return null;
 
   const layer = el('div', 'travel');
@@ -184,6 +193,8 @@ export function renderSectionPieces(section: SectionId): HTMLElement | null {
     node.style.setProperty('--right', `${right}%`);
     node.style.setProperty('--size', `${size}px`);
     node.style.rotate = `${rot}deg`;
+    node.dataset.rot = String(rot);
+    node.dataset.right = String(right);
     layer.append(node);
   });
   return layer;

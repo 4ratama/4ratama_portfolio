@@ -252,10 +252,22 @@
   width: var(--size);
 }
 
-/* Phones: smaller, peeking in from the right edge */
+/* Phones: smaller */
 @media (max-width: 767px) {
   .travel__piece {
     width: min(var(--size), 30vw);
-    right: calc(var(--right) - 8vw);
   }
+}
+
+/* Physics mode: positions come from the simulation as a transform from the top left. */
+.travel--physics .travel__piece {
+  top: 0;
+  right: auto;
+  left: 0;
+  rotate: none;
+  will-change: transform;
+}
+
+.travel--physics .travel__piece:not(.is-dropped) {
+  visibility: hidden;
 }

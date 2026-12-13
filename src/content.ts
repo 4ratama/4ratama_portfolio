@@ -1,7 +1,7 @@
 // All copy lives here, in Japanese and English. Everything is placeholder for now.
 // Do not put personal details here until they are final: this file is public.
 import type { Piece } from './collage';
-import type { HeroCollageItem } from './hero/collage';
+import type { HeroCollageItem, TravelItem } from './hero/collage';
 
 export type Lang = 'ja' | 'en';
 export type Text = Record<Lang, string>;
@@ -179,7 +179,7 @@ export const content = {
       // Scraps pouring out of the Merlion's mouth.
       { type: 'stream' },
       { type: 'piece', goto: { section: 'certifications', top: 72, right: 6, size: 100, rot: 8 }, file: 'collage-eye.webp', x: 1150, y: 425, w: 74, rot: -12 },
-      { type: 'piece', goto: { section: 'making', top: 8, right: 10, size: 80, rot: 12 }, file: 'collage-cup.webp', x: 1085, y: 370, w: 50, rot: 18, marks: [{ kind: 'scribble', x: 48, y: 18, w: 40, h: 14, color: 'ink', weight: 4, lines: 5, rot: -6 }] },
+      { type: 'piece', goto: { section: 'making', top: 10, right: 8, size: 200, rot: 6 }, file: 'collage-latte.webp', x: 1078, y: 380, w: 80, rot: 18 },
       { type: 'piece', goto: { section: 'making', top: 36, right: 3, size: 110, rot: -8 }, file: 'collage-pineapple.webp', x: 985, y: 370, w: 80, rot: -20 },
       { type: 'piece', goto: { section: 'certifications', top: 44, right: 14, size: 170, rot: -12 }, file: 'collage-stone-hand.webp', x: 870, y: 440, w: 120, rot: -28 },
       { type: 'piece', goto: { section: 'making', top: 66, right: 6, size: 230, rot: -10 }, file: 'collage-legs.webp', x: 820, y: 520, w: 150, rot: -30 },
@@ -189,6 +189,22 @@ export const content = {
       { type: 'plane', x: 250, y: 85, size: 130, rot: -22 },
     ] satisfies HeroCollageItem[],
   },
+
+  // Pieces that only appear in the sections, not in the hero collage (SPEC.md 5.2.1).
+  travelExtras: [
+    { file: 'collage-sunflowers.webp', goto: { section: 'about', top: 40, right: 30, size: 200, rot: 5 } },
+    { file: 'collage-bocca.webp', goto: { section: 'strengths', top: 40, right: 24, size: 210, rot: -4 } },
+    { file: 'collage-ship-a.webp', goto: { section: 'skills', top: 40, right: 20, size: 260, rot: 3 } },
+    { file: 'collage-seal.webp', goto: { section: 'skills', top: 10, right: 52, size: 200, rot: -6 } },
+    { file: 'collage-jellyfish.webp', goto: { section: 'certifications', top: 40, right: 26, size: 190, rot: 4 } },
+    { file: 'collage-parliament.webp', goto: { section: 'history', top: 40, right: 22, size: 300, rot: -3 } },
+    { file: 'collage-supertree.webp', goto: { section: 'works', top: 40, right: 24, size: 180, rot: -5 } },
+    { file: 'collage-crucifix.webp', goto: { section: 'works', top: 4, right: 52, size: 130, rot: 6 } },
+    { file: 'collage-straw-hat.webp', goto: { section: 'making', top: 40, right: 30, size: 230, rot: -4 } },
+    { file: 'collage-hawaii.webp', goto: { section: 'now', top: 40, right: 30, size: 280, rot: 3 } },
+    { file: 'collage-fireworks.webp', goto: { section: 'now', top: 6, right: 34, size: 200, rot: -5 } },
+    { file: 'collage-enoshima.webp', goto: { section: 'contact', top: 40, right: 30, size: 260, rot: -4 } },
+  ] satisfies TravelItem[],
 
   sections: {
     about: {
