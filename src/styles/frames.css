@@ -338,3 +338,147 @@
     writing-mode: horizontal-tb;
   }
 }
+
+/* =====================================================================
+   6.3.1 Full-screen viewfinder. Edges only; the pointer passes through.
+   Above the sections, below the table of contents (90) and the header (100).
+   ===================================================================== */
+.viewfinder {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  pointer-events: none;
+}
+
+.vf {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  opacity: 0;
+}
+
+.viewfinder[data-mode='scope'] .vf--scope,
+.viewfinder[data-mode='cctv'] .vf--cctv,
+.viewfinder[data-mode='film'] .vf--film {
+  visibility: visible;
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .vf {
+    transition:
+      opacity 0.4s ease,
+      visibility 0.4s;
+  }
+}
+
+/* Small tag. Phones: bottom left, because the top of the screen is where headings sit and the
+   TOC is top right. PCs: top right, away from the TOC at the top left. */
+.vf__tag {
+  position: absolute;
+  bottom: var(--space-4);
+  left: var(--space-4);
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  padding: 2px 6px;
+  background: var(--color-ink);
+  color: var(--color-paper-light);
+  white-space: pre;
+}
+
+@media (min-width: 1024px) {
+  .vf__tag {
+    top: calc(var(--header-height) + var(--space-3));
+    bottom: auto;
+    left: auto;
+    right: var(--space-4);
+  }
+}
+
+/* Phones: the tag takes the bottom left, so the scope's bottom-left readout steps aside. */
+@media (max-width: 1023px) {
+  .vf__corner-text--bl {
+    display: none;
+  }
+}
+
+.vf__corner-text {
+  position: absolute;
+  bottom: var(--space-4);
+  padding: 2px 6px;
+  background: var(--color-ink);
+  color: var(--color-paper-light);
+  font-variant-numeric: tabular-nums;
+}
+
+.vf__corner-text--bl { left: var(--space-4); }
+.vf__corner-text--br { right: var(--space-4); }
+
+/* ---------- Scope ---------- */
+/* Radii of 64% darken only the outer corners of the screen. */
+.vf__vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 64% 64% at 50% 50%, transparent 99%, var(--color-ink) 100%);
+  opacity: 0.85;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .vf__vignette {
+    transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  /* Iris: the rim closes in from outside when the scope appears */
+  .viewfinder:not([data-mode='scope']) .vf__vignette {
+    transform: scale(1.4);
+  }
+}
+
+.vf__marks {
+  position: absolute;
+  inset: var(--space-3);
+  width: calc(100% - var(--space-3) * 2);
+  height: calc(100% - var(--space-3) * 2);
+}
+
+.vf__marks line {
+  stroke: var(--color-lime);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+/* ---------- Security camera ---------- */
+.vf__scanlines {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(var(--color-ink) 0 1px, transparent 1px 4px);
+  opacity: 0.05;
+}
+
+.vf__bracket {
+  position: absolute;
+  width: 32px;
+  height: 32px;
+  border: 0 solid var(--color-lime);
+}
+
+.vf__bracket--tl { top: calc(var(--header-height) + var(--space-2)); left: var(--space-3); border-top-width: 3px; border-left-width: 3px; }
+.vf__bracket--tr { top: calc(var(--header-height) + var(--space-2)); right: var(--space-3); border-top-width: 3px; border-right-width: 3px; }
+.vf__bracket--bl { bottom: var(--space-3); left: var(--space-3); border-bottom-width: 3px; border-left-width: 3px; }
+.vf__bracket--br { bottom: var(--space-3); right: var(--space-3); border-bottom-width: 3px; border-right-width: 3px; }
+
+/* ---------- Film ---------- */
+.vf__holes {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 8px;
+  background-image: linear-gradient(to bottom, var(--color-ink) 0 10px, transparent 10px);
+  background-size: 8px 20px;
+  background-repeat: repeat-y;
+  opacity: 0.85;
+}
+
+.vf__holes--left { left: 2px; }
+.vf__holes--right { right: 2px; }

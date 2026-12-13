@@ -72,14 +72,14 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* ---------- 6.1.5 Band, sticker wobble, neon flicker ---------- */
+/* ---------- 6.1.5 Band, record spin, neon flicker ---------- */
 .band__track {
   display: inline-block;
   animation: band-scroll 40s linear infinite paused;
 }
 
 .piece--sticker {
-  animation: sticker-wobble 0.6s steps(1) infinite paused;
+  animation: record-spin 8s linear infinite paused;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -104,15 +104,12 @@
   }
 }
 
-@keyframes sticker-wobble {
-  0% {
+@keyframes record-spin {
+  from {
     rotate: var(--tilt, 0deg);
   }
-  33% {
-    rotate: calc(var(--tilt, 0deg) - 2deg);
-  }
-  66% {
-    rotate: calc(var(--tilt, 0deg) + 2deg);
+  to {
+    rotate: calc(var(--tilt, 0deg) + 360deg);
   }
 }
 

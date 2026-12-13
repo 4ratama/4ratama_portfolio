@@ -25,6 +25,7 @@ import { initStickerPush } from './motion/stickerPush';
 import { initTyping, prepareTyping } from './motion/typing';
 import { initVideos } from './motion/video';
 import { initFrames } from './motion/frames';
+import { initViewfinder } from './motion/viewfinder';
 import { camName, cctvFrame, filmStrip, scopeFrame } from './frames';
 import { createToc, initToc } from './motion/toc';
 import { reducedMotion } from './motion/state';
@@ -275,6 +276,8 @@ initParallax();
 initIdle();
 initGlitch();
 initScan();
+// The viewfinder adds a camera clock, so it comes before initFrames() starts the clocks.
+initViewfinder(order);
 initFrames();
 initVideos();
 initStickerPush();
