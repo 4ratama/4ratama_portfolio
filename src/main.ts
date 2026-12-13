@@ -10,8 +10,9 @@ import './styles/hero-collage.css';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { createLoader } from './loader';
 import { layers, layerName } from './hero/layers';
-import { imageReady, renderHeroCollage } from './hero/collage';
+import { imageReady, renderHeroCollage, renderSectionPieces } from './hero/collage';
 import { initCollageDrop } from './scroll/collageDrop';
+import { initSectionDrop } from './scroll/sectionDrop';
 import { content, type Lang, type SectionId, type Text } from './content';
 import { renderCollage, type Piece } from './collage';
 import { dashedCross, el, miniBarcode, type Child } from './dom';
@@ -79,7 +80,10 @@ function section(id: SectionId, children: Child[]): HTMLElement {
   const pieces: Piece[] = content.collage[id];
   // Only edge pieces need the band above the sheet; PC-only pieces sit in their own column.
   const hasEdgePieces = pieces.some((piece) => !piece.wide);
+  // Hero collage pieces that land in this section, behind everything else (SPEC.md 5.2.1).
+  const travel = renderSectionPieces(id);
   const node = el('section', `section ${id} ${className}${hasEdgePieces ? ' has-collage' : ''}`, [
+    ...(travel ? [travel] : []),
     outline,
     ...renderCollage(pieces),
     ...children,
@@ -388,6 +392,7 @@ initToc(toc, order);
 
 initReveal();
 initParallax();
+initSectionDrop();
 initIdle();
 initGlitch();
 initScan();

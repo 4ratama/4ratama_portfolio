@@ -1,6 +1,6 @@
 // Hero collage (SPEC.md 5.2.1): one 1440 x 900 picture of travel cut-outs laid over the hero.
 // It is scaled to cover its box. The pieces fall away on scroll (src/scroll/collageDrop.ts).
-import { content } from '../content';
+import { content, type SectionId } from '../content';
 import { el } from '../dom';
 
 type MarkColor = 'ink' | 'pink';
@@ -25,6 +25,9 @@ export type HeroCollageItem =
       // The suitcase leans back, as if seen from below.
       lowAngle?: boolean;
       marks?: CollageMark[];
+      // Section the piece lands in after it falls out of the hero (SPEC.md 5.2.1).
+      // top: % down the section. right: % in from the right edge. size: width in px on PC.
+      goto: { section: SectionId; top: number; right: number; size: number; rot: number };
     }
   | { type: 'circle'; x: number; y: number; size: number; color: 'pink' | 'lime' }
   | { type: 'mask'; x: number; y: number; rot: number }
@@ -145,6 +148,47 @@ const planeMarkup =
   '<path class="collage-plane__windows" d="M-30 -2 H28 M-30 2 H28"/>' +
   '<path class="collage-plane__outline" d="M-52 0 Q-48 -7 -38 -7 L40 -6 Q54 -5 56 0 Q54 5 40 6 L-38 7 Q-48 7 -52 0 Z"/>';
 
+
+type PieceItem = Extract<HeroCollageItem, { type: 'piece' }>;
+
+// One cut-out with its marks. Used on the hero board and again where it lands in a section.
+function buildPiece(item: PieceItem, index: number, className = 'collage-piece'): { node: HTMLElement; img: HTMLImageElement } {
+  const node = el('div', className);
+  if (item.flip) node.classList.add('collage-piece--flip');
+  if (item.lowAngle) node.classList.add('collage-piece--low-angle');
+  const img = document.createElement('img');
+  img.className = `collage-piece__img${item.tone ? ` collage-piece__img--${item.tone}` : ''}`;
+  img.src = assetUrl(item.file);
+  img.alt = '';
+  img.decoding = 'async';
+  img.draggable = false;
+  node.append(img);
+  item.marks?.forEach((mark, i) => node.append(renderMark(mark, index * 31 + i + 7)));
+  return { node, img };
+}
+
+// The pieces that land in one section, as an aria-hidden layer behind its content.
+export function renderSectionPieces(section: SectionId): HTMLElement | null {
+  const items = (content.heroCollage.items as HeroCollageItem[])
+    .map((item, index) => ({ item, index }))
+    .filter((entry): entry is { item: PieceItem; index: number } => entry.item.type === 'piece' && entry.item.goto.section === section);
+  if (items.length === 0) return null;
+
+  const layer = el('div', 'travel');
+  layer.setAttribute('aria-hidden', 'true');
+  items.forEach(({ item, index }) => {
+    const { node, img } = buildPiece(item, index, 'collage-piece travel__piece');
+    img.loading = 'lazy';
+    const { top, right, size, rot } = item.goto;
+    node.style.setProperty('--top', `${top}%`);
+    node.style.setProperty('--right', `${right}%`);
+    node.style.setProperty('--size', `${size}px`);
+    node.style.rotate = `${rot}deg`;
+    layer.append(node);
+  });
+  return layer;
+}
+
 export function renderHeroCollage(): HeroCollage {
   const { width, height, items, label } = content.heroCollage;
   const board = el('div', 'hero-collage__board');
@@ -198,20 +242,11 @@ export function renderHeroCollage(): HeroCollage {
         break;
       }
       case 'piece': {
-        node = el('div', 'collage-piece');
+        const built = buildPiece(item, index);
+        node = built.node;
         place(node, item.x, item.y, item.rot);
         node.style.width = `${item.w}px`;
-        if (item.flip) node.classList.add('collage-piece--flip');
-        if (item.lowAngle) node.classList.add('collage-piece--low-angle');
-        const img = document.createElement('img');
-        img.className = `collage-piece__img${item.tone ? ` collage-piece__img--${item.tone}` : ''}`;
-        img.src = assetUrl(item.file);
-        img.alt = '';
-        img.decoding = 'async';
-        img.draggable = false;
-        node.append(img);
-        item.marks?.forEach((mark, i) => node.append(renderMark(mark, index * 31 + i + 7)));
-        images.push(img);
+        images.push(built.img);
         pieces.push(node);
         break;
       }
