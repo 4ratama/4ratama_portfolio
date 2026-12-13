@@ -3,6 +3,10 @@ import './styles/tokens.css';
 import './styles/base.css';
 import './styles/sections.css';
 import './styles/collage.css';
+import './styles/loader.css';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { createLoader } from './loader';
+import { layers } from './hero/layers';
 import { content, type Lang, type SectionId, type Text } from './content';
 import { renderCollage } from './collage';
 import { el, type Child } from './dom';
@@ -90,8 +94,9 @@ function renderHero(): HTMLElement {
   );
   words.setAttribute('aria-hidden', 'true');
 
-  // Placeholder for the Three.js diorama (stage 4).
-  const stage = el('div', 'hero__stage label', ['DIORAMA']);
+  // The Three.js diorama is mounted here (src/hero/diorama.ts).
+  const stage = el('div', 'hero__stage');
+  stage.id = 'hero-stage';
   stage.setAttribute('aria-hidden', 'true');
 
   const corners = hero.corners.map((text) => el('span', 'hero__corner label', [text]));
@@ -224,3 +229,23 @@ document
   .append(renderHero(), ...order.flatMap((id) => [renderBand(), renderers[id]()]));
 renderFooter();
 initReveal();
+
+// Loading and the diorama run in both motion modes; reduced motion only drops the animation.
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Items: three.js + fonts + every diorama layer.
+const loader = createLoader({ reducedMotion, expectedItems: layers.length + 2 });
+
+// three.js is split out so the loading screen shows first. Downloading it counts as one item,
+// and the diorama starts its texture loads before that item ends, so onLoad cannot fire early.
+const diorama = loader.track(
+  'three.js',
+  import('./hero/diorama').then(({ createDiorama }) =>
+    createDiorama(document.querySelector<HTMLElement>('#hero-stage')!, loader.manager, { reducedMotion }),
+  ),
+);
+
+void Promise.all([diorama, loader.done]).then(([hero]) => {
+  // Scrolling was locked while loading, so positions may need recalculating.
+  ScrollTrigger.refresh();
+  hero.start();
+}).catch((error: unknown) => console.error(error));
