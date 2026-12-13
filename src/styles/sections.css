@@ -1,0 +1,253 @@
+/* ---------- Header (SPEC.md 5.1) ---------- */
+.site-header {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 100;
+  height: var(--header-height);
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-paper-light);
+  border-bottom: var(--line-dashed);
+}
+
+.site-header__ticket {
+  display: flex;
+  justify-content: space-between;
+  padding-bottom: var(--space-1);
+  border-bottom: var(--line-dashed);
+}
+
+.site-header__nav ul {
+  display: flex;
+  gap: var(--space-3);
+  padding-top: var(--space-2);
+}
+
+.site-header__nav a {
+  text-decoration: none;
+}
+
+.site-header__nav a:hover {
+  text-decoration: underline;
+}
+
+/* ---------- Section base ---------- */
+.section {
+  position: relative;
+  padding: var(--space-7) var(--space-3);
+  overflow: hidden;
+}
+
+.section__outline {
+  position: absolute;
+  right: calc(var(--space-3) * -1);
+  bottom: calc(var(--space-3) * -1);
+  pointer-events: none;
+}
+
+.section__heading {
+  margin-top: var(--space-2);
+  font-family: var(--font-display);
+  font-size: var(--text-heading);
+  line-height: 1.1;
+}
+
+/* ---------- Hero (SPEC.md 5.2) ---------- */
+.hero {
+  display: grid;
+  place-items: center;
+  min-height: 100svh;
+  padding-top: var(--header-height);
+}
+
+.hero__stage {
+  display: grid;
+  place-items: center;
+  width: min(80vw, 420px);
+  aspect-ratio: 3 / 4;
+  border: var(--line-dashed);
+}
+
+.hero__words {
+  position: absolute;
+  inset: var(--header-height) 0 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: var(--space-4) var(--space-3);
+  pointer-events: none;
+}
+
+.hero__words :last-child {
+  align-self: flex-end;
+}
+
+.hero__name {
+  position: absolute;
+  bottom: var(--space-6);
+  left: 50%;
+  translate: -50% 0;
+  font-family: var(--font-display);
+  font-size: var(--text-heading);
+}
+
+.hero__corner {
+  position: absolute;
+}
+
+.hero__corner:nth-of-type(1) { top: calc(var(--header-height) + var(--space-2)); left: var(--space-3); }
+.hero__corner:nth-of-type(2) { top: calc(var(--header-height) + var(--space-2)); right: var(--space-3); }
+.hero__corner:nth-of-type(3) { bottom: var(--space-3); left: var(--space-3); }
+.hero__corner:nth-of-type(4) { bottom: var(--space-3); right: var(--space-3); }
+
+/* ---------- Band text (SPEC.md 5.8) ---------- */
+.band {
+  overflow: hidden;
+  padding: var(--space-2) 0;
+  background: var(--color-ink);
+  color: var(--color-paper-light);
+  font-family: var(--font-display);
+  white-space: nowrap;
+}
+
+/* ---------- About (SPEC.md 5.3) ---------- */
+.about__catch {
+  margin: var(--space-4) 0;
+  font-family: var(--font-accent);
+  font-size: var(--text-catch);
+  line-height: 1.5;
+}
+
+.about__body {
+  white-space: pre-line;
+}
+
+/* ---------- Strengths (SPEC.md 5.4) ---------- */
+.strengths__list {
+  margin-top: var(--space-4);
+}
+
+.strengths__item {
+  padding: var(--space-4) 0;
+  border-top: var(--line-dashed);
+}
+
+.strengths__item:last-child {
+  border-bottom: var(--line-dashed);
+}
+
+.strengths__title {
+  font-family: var(--font-display);
+  font-size: 24px;
+}
+
+.strengths__basis {
+  display: inline-block;
+  margin-top: var(--space-2);
+  padding: 0 var(--space-2);
+  background: var(--color-lime);
+}
+
+/* ---------- History (SPEC.md 5.5) ---------- */
+.history__list {
+  margin-top: var(--space-4);
+}
+
+.history__item {
+  display: flex;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  border-bottom: var(--line-dashed);
+}
+
+/* ---------- Works (SPEC.md 5.6) ---------- */
+.works .section__heading {
+  color: var(--color-white);
+}
+
+.works .label {
+  color: var(--color-white);
+}
+
+.works__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: var(--space-4);
+  margin-top: var(--space-5);
+}
+
+.works__card {
+  display: block;
+  width: 100%;
+  padding: var(--space-3) var(--space-3) var(--space-5);
+  background: var(--color-white);
+  border: var(--line);
+  color: var(--color-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.works__thumb {
+  aspect-ratio: 4 / 3;
+  margin-bottom: var(--space-3);
+  background: var(--color-paper);
+  border: var(--line-dashed);
+}
+
+.works__dialog {
+  max-width: min(90vw, 560px);
+  padding: 0;
+  border: none;
+  background: transparent;
+}
+
+.works__dialog::backdrop {
+  background: var(--color-ink);
+  opacity: 0.8;
+}
+
+/* ---------- Contact (SPEC.md 5.7) ---------- */
+.contact {
+  background: var(--color-ink);
+  color: var(--color-paper-light);
+}
+
+.contact__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+  font-family: var(--font-label);
+}
+
+/* ---------- Footer ---------- */
+.site-footer {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: var(--space-4) var(--space-3);
+  background: var(--color-ink);
+  color: var(--color-paper-light);
+  border-top: 1px dashed var(--color-paper-light);
+}
+
+/* Decorative barcode, carries no data (SPEC.md 5.7) */
+.barcode {
+  width: 140px;
+  height: 40px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--color-paper-light) 0 2px,
+    transparent 2px 4px,
+    var(--color-paper-light) 4px 5px,
+    transparent 5px 8px,
+    var(--color-paper-light) 8px 11px,
+    transparent 11px 12px
+  );
+}
+
+@media (min-width: 768px) {
+  .section {
+    padding-inline: var(--space-6);
+  }
+}
