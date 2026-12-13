@@ -110,6 +110,21 @@ export const content = {
       ja: '紙の層を重ねてつくった自画像のジオラマ。',
       en: 'A self-portrait diorama made of layered paper.',
     },
+    // Spec card beside the diorama on wide screens (SPEC.md 5.2). Layers and date are filled in.
+    specTitle: 'SPEC SHEET ✳ VOL.01',
+    spec: [
+      ['TYPE', 'SELF INTRO'],
+      ['FORMAT', 'PAPER DIORAMA'],
+      ['SCALE', '1:1'],
+    ] as [string, string][],
+    specLayers: 'LAYERS',
+    specDate: 'DATE',
+    // PC-only pieces on the right of the diorama (SPEC.md 4.5).
+    collage: [
+      { kind: 'poster', tilt: 6, slot: 'slot-hero1', wide: true },
+      { kind: 'window', tilt: -3, slot: 'slot-hero2', text: 'README.TXT', note: 'SCROLL TO ENTER ↓', wide: true },
+      { kind: 'stamp', tilt: -12, slot: 'slot-hero3', text: 'VOL.01', note: '2026 ✳ 4RATAMA', wide: true },
+    ] satisfies Piece[],
   },
 
   sections: {
@@ -229,16 +244,39 @@ export const content = {
       { kind: 'sticker', tilt: 6, slot: 'slot-s2', text: '×3' },
       { kind: 'window', tilt: -2, slot: 'slot-s3', text: 'NOTICE.TXT', note: "DON'T CLOSE ME" },
     ],
-    history: [{ kind: 'sticker', tilt: -5, slot: 'slot-h1', text: 'SINCE 20XX' }],
+    history: [
+      { kind: 'sticker', tilt: -5, slot: 'slot-h1', text: 'SINCE 20XX' },
+      { kind: 'window', tilt: -3, slot: 'slot-side2', text: 'LOG.TXT', note: 'REC ▶ 3 EVENTS', wide: true },
+      { kind: 'poster', tilt: 5, slot: 'slot-side3', wide: true },
+    ],
     works: [
       { kind: 'poster', tilt: 5, slot: 'slot-w1' },
       { kind: 'sticker', tilt: -7, slot: 'slot-w2', text: 'NEW', neon: true },
     ],
-    skills: [],
-    certifications: [],
-    making: [],
-    now: [],
-    contact: [],
+    // Pieces marked `wide` fill the decoration column on PC only (SPEC.md 4.5).
+    skills: [
+      { kind: 'polaroid', tilt: 5, slot: 'slot-side1', text: 'DESK, 2026', tape: true, wide: true },
+      { kind: 'stamp', tilt: -10, slot: 'slot-side2', text: 'CHECKED', note: 'SKILL ✳ RECEIPT', wide: true },
+      { kind: 'tag', tilt: 4, slot: 'slot-side3', text: 'ITEM ✳ 007', note: 'PRICE: TIME', wide: true },
+    ],
+    certifications: [
+      { kind: 'stamp', tilt: 8, slot: 'slot-side1', text: 'PASSED', note: 'ADMIT ✳ 2026', wide: true },
+      { kind: 'tag', tilt: -5, slot: 'slot-side2', text: 'NO.001—003', note: 'KEEP THIS STUB', wide: true },
+      { kind: 'sticker', tilt: 6, slot: 'slot-side3', text: 'SCORE', wide: true },
+    ],
+    making: [
+      { kind: 'window', tilt: 3, slot: 'slot-side1', text: 'BUILD.LOG', note: '✓ 5 STEPS DONE', wide: true },
+      { kind: 'poster', tilt: -6, slot: 'slot-side2', wide: true },
+      { kind: 'stamp', tilt: 10, slot: 'slot-side3', text: 'SHIPPED', note: 'GITHUB ✳ PAGES', wide: true },
+      { kind: 'polaroid', tilt: -4, slot: 'slot-side4', text: 'WIP, 2026', tape: true, wide: true },
+    ],
+    now: [
+      { kind: 'stamp', tilt: -8, slot: 'slot-side1', text: 'ON AIR', note: 'NOW ✳ NEXT', wide: true },
+      { kind: 'tag', tilt: 5, slot: 'slot-side2', text: 'NEXT STOP', note: '20XX ✳ ?', wide: true },
+    ],
+    contact: [
+      { kind: 'tag', tilt: -6, slot: 'slot-side1', text: 'SEE YOU', note: 'THANK YOU FOR VISITING', wide: true },
+    ],
   } satisfies Record<SectionId, Piece[]>,
 
   footer: {

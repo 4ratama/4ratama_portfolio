@@ -63,7 +63,7 @@
 
 @media (min-width: 1024px) {
   .has-collage {
-    padding-top: var(--space-7);
+    padding-top: var(--space-6);
   }
 
   /* The sheet is at most 560px wide on the left; pieces use the space to its right. */
@@ -78,7 +78,7 @@
   .slot-w2 { top: 80px; left: auto; right: calc(10vw + 200px); }
 
   .works.has-collage {
-    padding-top: var(--space-7);
+    padding-top: var(--space-6);
   }
 }
 
@@ -188,6 +188,114 @@
 /* Records keep the lime label everywhere; on the blue Works the label turns pink. */
 .works .record__label {
   background: var(--color-pink);
+}
+
+/* ---------- Stamp: a rubber stamp with a double ring (SPEC.md 4.5) ---------- */
+.piece--stamp {
+  --stamp: var(--color-pink);
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  width: 136px;
+  aspect-ratio: 1;
+  border: 2px solid var(--stamp);
+  border-radius: 50%;
+  outline: 1px solid var(--stamp);
+  outline-offset: -9px;
+  color: var(--stamp);
+  text-align: center;
+}
+
+.about .piece--stamp,
+.now .piece--stamp {
+  --stamp: var(--color-ink);
+}
+
+.skills .piece--stamp,
+.works .piece--stamp,
+.contact .piece--stamp {
+  --stamp: var(--color-white);
+}
+
+.stamp__text {
+  font-family: var(--font-display);
+  font-size: 22px;
+  line-height: 1;
+}
+
+.stamp__note {
+  margin-top: var(--space-1);
+  font-size: 9px;
+}
+
+/* ---------- Tag: a lime price tag with a string hole (SPEC.md 4.5) ---------- */
+.piece--tag {
+  display: grid;
+  gap: var(--space-1);
+  width: 200px;
+  padding: var(--space-3) var(--space-3) var(--space-3) 48px;
+  background: var(--color-lime);
+  color: var(--color-ink);
+  clip-path: polygon(28px 0, 100% 0, 100% 100%, 28px 100%, 0 50%);
+}
+
+.tag__hole {
+  position: absolute;
+  top: 50%;
+  left: 16px;
+  width: 12px;
+  height: 12px;
+  translate: 0 -50%;
+  border: var(--line);
+  border-radius: 50%;
+  background: var(--color-paper-light);
+}
+
+.tag__text {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.tag__note {
+  font-size: 9px;
+}
+
+/* ---------- Decoration column: PC-only pieces right of the body column (SPEC.md 4.5) ---------- */
+.collage--side {
+  display: none;
+}
+
+@media (min-width: 1200px) {
+  .collage--side {
+    display: block;
+    left: calc(var(--toc-gutter) + 600px);
+  }
+
+  /* The live feed is up to 720px wide, so the column starts after it. */
+  .contact .collage--side {
+    left: calc(var(--toc-gutter) + 760px);
+  }
+
+  /* Hero: the strip right of the diorama */
+  .hero .collage--side {
+    left: auto;
+    width: calc(50% - 300px);
+  }
+
+  .slot-side1 { top: 72px; left: 6%; }
+  .slot-side2 { top: 250px; left: 42%; }
+  .slot-side3 { top: 450px; left: 14%; }
+  .slot-side4 { top: 680px; left: 40%; }
+
+  /* History is short and already has a record at the top */
+  .history .slot-side2 { top: 300px; left: 4%; }
+  .history .slot-side3 { top: 40px; left: 52%; }
+
+  .now .slot-side2 { top: 230px; left: 36%; }
+
+  .slot-hero1 { top: 12%; left: 46%; }
+  .slot-hero2 { top: 26%; left: 8%; }
+  .slot-hero3 { top: 54%; left: 36%; }
 }
 
 @media (min-width: 1024px) {

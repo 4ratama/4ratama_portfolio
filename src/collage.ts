@@ -1,9 +1,9 @@
 // Placeholder collage pieces built with CSS (stage 2). Real images replace them in stage 5.
 // Pieces sit on the section edges and never overlap the body sheet (SPEC.md 4.4).
-import { dashedCross, el } from './dom';
+import { dashedCross, el, miniBarcode } from './dom';
 import { canAnimate } from './motion/state';
 
-export type PieceKind = 'polaroid' | 'poster' | 'sticker' | 'ticket' | 'window';
+export type PieceKind = 'polaroid' | 'poster' | 'sticker' | 'ticket' | 'window' | 'stamp' | 'tag';
 
 export interface Piece {
   kind: PieceKind;
@@ -12,11 +12,13 @@ export interface Piece {
   // Position class defined in collage.css.
   slot: string;
   text?: string;
-  // Body text of a window piece.
+  // Body text of a window piece, or the small second line of a stamp or tag.
   note?: string;
   tape?: boolean;
   // At most one neon piece per screen (SPEC.md 4.2).
   neon?: boolean;
+  // PC only: placed in the decoration column on wide screens, hidden elsewhere (SPEC.md 4.5).
+  wide?: boolean;
 }
 
 function tape(): HTMLElement {
@@ -41,6 +43,17 @@ function body(piece: Piece): HTMLElement[] {
       return [el('span', 'record__label', [el('span', 'record__text label', [piece.text ?? ''])])];
     case 'ticket':
       return [el('span', 'label', [piece.text ?? ''])];
+    case 'stamp':
+      // Rubber stamp: double ring, big word, small line (SPEC.md 4.5).
+      return [el('span', 'stamp__text', [piece.text ?? '']), el('span', 'stamp__note label', [piece.note ?? ''])];
+    case 'tag':
+      // Price tag with a string hole and a decorative barcode (SPEC.md 4.5).
+      return [
+        el('span', 'tag__hole'),
+        el('span', 'tag__text label', [piece.text ?? '']),
+        el('span', 'tag__note label', [piece.note ?? '']),
+        miniBarcode(piece.text ?? 'tag', 18),
+      ];
   }
 }
 
@@ -50,6 +63,8 @@ const depthByKind: Record<PieceKind, number> = {
   polaroid: 0.5,
   ticket: 0.6,
   window: 0.3,
+  stamp: 0.2,
+  tag: 0.7,
   sticker: 1,
 };
 
@@ -89,8 +104,17 @@ export function renderPiece(piece: Piece): HTMLElement {
   return wrap;
 }
 
-export function renderCollage(pieces: Piece[]): HTMLElement {
-  const node = el('div', 'collage', pieces.map(renderPiece));
+function collage(className: string, pieces: Piece[]): HTMLElement[] {
+  if (pieces.length === 0) return [];
+  const node = el('div', className, pieces.map(renderPiece));
   node.setAttribute('aria-hidden', 'true');
-  return node;
+  return [node];
+}
+
+// Edge pieces go in `.collage`; PC-only pieces go in the decoration column (SPEC.md 4.5).
+export function renderCollage(pieces: Piece[]): HTMLElement[] {
+  return [
+    ...collage('collage', pieces.filter((piece) => !piece.wide)),
+    ...collage('collage collage--side', pieces.filter((piece) => piece.wide)),
+  ];
 }
