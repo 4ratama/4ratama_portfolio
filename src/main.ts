@@ -23,6 +23,7 @@ import { initScan } from './motion/scan';
 import { initStickerPush } from './motion/stickerPush';
 import { initTyping, prepareTyping } from './motion/typing';
 import { initVideos } from './motion/video';
+import { createToc, initToc } from './motion/toc';
 import { reducedMotion } from './motion/state';
 import type { PatternType } from './gl/patternBackground';
 
@@ -260,6 +261,12 @@ document
   .querySelector<HTMLElement>('#app')!
   .append(renderHero(), ...order.flatMap((id) => [renderBand(), renderers[id]()]));
 renderFooter();
+
+// The table of contents sits outside <main> so the opening's scale does not move it.
+const toc = createToc(order, lang);
+document.querySelector('#app')!.before(toc);
+initToc(toc, order);
+
 initReveal();
 initParallax();
 initIdle();

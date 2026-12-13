@@ -37,6 +37,12 @@ export const content = {
   // Footer clock (SPEC.md 6.2.11)
   clock: 'LOCAL TIME',
 
+  // Table of contents (SPEC.md 6.2.12)
+  toc: {
+    heading: 'CONTENTS',
+    label: { ja: '目次', en: 'Contents' },
+  },
+
   // Loading receipt (SPEC.md 5.0)
   loading: {
     title: 'NOW LOADING…',

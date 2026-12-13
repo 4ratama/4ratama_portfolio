@@ -413,3 +413,132 @@
     visibility: hidden;
   }
 }
+
+/* ---------- 6.2.12 Table of contents ---------- */
+.toc {
+  position: fixed;
+  left: var(--space-4);
+  bottom: var(--space-4);
+  z-index: 90;
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-paper-light);
+  border: var(--line);
+  visibility: hidden;
+  opacity: 0;
+}
+
+.toc.is-visible {
+  visibility: visible;
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .toc {
+    transition:
+      opacity 0.3s ease,
+      visibility 0.3s;
+  }
+}
+
+/* "● CONTENTS" */
+.toc__heading {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  padding-bottom: var(--space-1);
+  margin-bottom: var(--space-1);
+  border-bottom: var(--line-dashed);
+}
+
+.toc__heading::before {
+  content: '';
+  width: 0.6em;
+  height: 0.6em;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.toc__link {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  padding: 1px var(--space-1);
+  margin-inline: calc(var(--space-1) * -1);
+  text-decoration: none;
+  line-height: 1.7;
+}
+
+.toc__no {
+  min-width: 1.6em;
+}
+
+.toc__arrow {
+  width: 1em;
+  height: 0.8em;
+  visibility: hidden;
+}
+
+.toc__arrow path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: square;
+}
+
+/* Current item: underline plus the arrow, so it does not rely on the blink alone */
+.toc__item.is-current .toc__title {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.toc__item.is-current .toc__arrow {
+  visibility: visible;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-motion='playing'] .toc__item.is-current .toc__arrow {
+    animation: colon-tick 1s step-end infinite;
+  }
+}
+
+@media (hover: hover) {
+  .toc__link:hover {
+    background: var(--color-ink);
+    color: var(--color-paper-light);
+  }
+}
+
+/* Phones and tablets: only the current line, at the bottom left */
+@media (max-width: 1023px) {
+  .toc__heading,
+  .toc__item:not(.is-current) {
+    display: none;
+  }
+}
+
+/* PC: the whole list at the top left, with room kept beside the sections */
+@media (min-width: 1024px) {
+  :root {
+    --toc-gutter: 240px;
+  }
+
+  .toc {
+    top: calc(var(--header-height) + var(--space-3));
+    bottom: auto;
+    width: calc(var(--toc-gutter) - var(--space-4) * 2);
+  }
+
+  .section:not(.hero) {
+    padding-left: var(--toc-gutter);
+  }
+
+  /* Collage slots move right by the gutter so they stay clear of the sheet */
+  .slot-a1 { left: 880px; }
+  .slot-a2 { left: 1080px; }
+  .slot-a3 { left: 960px; }
+  .slot-s1 { left: 880px; }
+  .slot-s2 { left: 1100px; }
+  .slot-s3 { left: 900px; }
+  .slot-h1 { left: 900px; }
+
+}
