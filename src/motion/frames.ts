@@ -1,20 +1,13 @@
 // Motion of the section frames (SPEC.md 6.3): the scope focuses once when it comes into view,
 // and security camera timestamps tick every second. The REC blink is CSS.
+import { stamp } from '../frames';
 import { canAnimate, motion, reducedMotion } from './state';
 
-const pad = (n: number) => String(n).padStart(2, '0');
-
-function stamp(date: Date): string {
-  const day = `${date.getFullYear()}.${pad(date.getMonth() + 1)}.${pad(date.getDate())}`;
-  return `${day} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
-}
-
+// Looks the clocks up on every tick, so feeds added later (the work dialog) tick too.
 function initTimestamps(): void {
-  const times = [...document.querySelectorAll<HTMLElement>('.cctv__time')];
-  if (times.length === 0) return;
   const update = () => {
     const text = stamp(new Date());
-    times.forEach((node) => (node.textContent = text));
+    document.querySelectorAll<HTMLElement>('.cctv__time').forEach((node) => (node.textContent = text));
   };
   update();
   // Reduced motion keeps the time the page was opened; pausing freezes it.

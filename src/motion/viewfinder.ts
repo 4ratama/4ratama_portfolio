@@ -14,13 +14,18 @@ type Mode = 'none' | 'scope' | 'cctv' | 'film';
 const modeBySection: Record<SectionId, Mode> = {
   about: 'scope',
   strengths: 'cctv',
+  // Receipts and tickets are paper in hand, so no viewfinder (SPEC.md 6.3.1).
+  skills: 'none',
+  certifications: 'none',
   history: 'film',
   works: 'film',
+  making: 'film',
+  now: 'cctv',
   contact: 'cctv',
 };
 
 // Camera number shown on the screen-wide feed, per section.
-const camBySection: Partial<Record<SectionId, number>> = { strengths: 2, contact: 5 };
+const camBySection: Partial<Record<SectionId, number>> = { strengths: 2, now: 4, contact: 5 };
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 

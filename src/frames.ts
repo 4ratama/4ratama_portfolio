@@ -1,10 +1,18 @@
 // Section frames (SPEC.md 6.3): instead of only paper sheets, sections are seen through a
 // telephoto scope, security cameras or film. Readouts and marks are decoration (aria-hidden)
 // and sit in the margins, never on top of the body text.
-import { content } from './content';
+import { content, type Lang } from './content';
 import { el, type Child } from './dom';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
+
+const pad = (n: number) => String(n).padStart(2, '0');
+
+// Camera timestamp, e.g. "2026.12.13 18:24:05". Ticked by motion/frames.ts.
+export function stamp(date: Date): string {
+  const day = `${date.getFullYear()}.${pad(date.getMonth() + 1)}.${pad(date.getDate())}`;
+  return `${day} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+}
 
 function hidden(node: HTMLElement): HTMLElement {
   node.setAttribute('aria-hidden', 'true');
@@ -58,12 +66,15 @@ export function scopeFrame(children: Child[]): HTMLElement {
 const corners = () => ['tl', 'tr', 'bl', 'br'].map((pos) => hidden(el('span', `cctv__corner cctv__corner--${pos}`)));
 
 // One security camera feed. `tag` is the camera name, e.g. "CAM 01" or "CAM 05 — LIVE".
-export function cctvFrame(tag: string, children: Child[], tagName = 'div', className = ''): HTMLElement {
-  const { cctv } = content.frames;
-  const bar = hidden(
-    el('div', 'cctv__bar label', [el('span', '', [tag]), el('span', 'cctv__rec', [el('span', 'cctv__dot'), cctv.rec])]),
-  );
-  const time = hidden(el('span', 'cctv__time label'));
+// A standby feed shows "▶ STANDBY" instead of the blinking REC (SPEC.md 5.12).
+export function cctvFrame(tag: string, children: Child[], tagName = 'div', className = '', standby = false): HTMLElement {
+  const { cctv, nowNext } = content.frames;
+  const status = standby
+    ? el('span', 'cctv__rec', [`▶ ${nowNext.standby}`])
+    : el('span', 'cctv__rec', [el('span', 'cctv__dot'), cctv.rec]);
+  const bar = hidden(el('div', 'cctv__bar label', [el('span', '', [tag]), status]));
+  // Filled right away, so feeds created later (the work dialog) never show an empty clock.
+  const time = hidden(el('span', 'cctv__time label', [stamp(new Date())]));
   return el(tagName, `cctv ${className}`.trim(), [...corners(), bar, time, el('div', 'cctv__body', children)]);
 }
 
@@ -77,4 +88,54 @@ export function filmStrip(frames: HTMLElement[], horizontal = false, tagName = '
   });
   const edge = hidden(el('span', 'film__edge label', [content.frames.film.edge]));
   return el(tagName, `film${horizontal ? ' film--horizontal' : ''} ${className}`.trim(), [edge, ...frames]);
+}
+
+// Skills receipt (SPEC.md 5.9): items with a 5-step level, and a total line.
+export interface SkillGroup {
+  name: string;
+  items: { name: string; level: number }[];
+}
+
+const LEVEL_STEPS = 5;
+
+export function receipt(groups: SkillGroup[], lang: Lang): HTMLElement {
+  const { receipt: words } = content.frames;
+  let count = 0;
+  const blocks = groups.map((group) => {
+    const rows = group.items.map((item) => {
+      count++;
+      const bar = '■'.repeat(item.level) + '□'.repeat(LEVEL_STEPS - item.level);
+      const level = el('span', 'receipt__level', [
+        hidden(el('span', '', [bar])),
+        // Screen readers get the level as words, not squares.
+        el('span', 'visually-hidden', [`${words.level[lang]} ${item.level}`]),
+      ]);
+      return el('li', 'receipt__row', [el('span', 'receipt__name', [item.name]), level]);
+    });
+    return el('li', 'receipt__group', [el('p', 'receipt__group-name label', [group.name]), el('ul', 'receipt__rows', rows)]);
+  });
+
+  const node = el('div', 'receipt', [
+    el('p', 'receipt__head label', [words.head]),
+    el('ul', 'receipt__groups', blocks),
+    el('p', 'receipt__total label', [el('span', '', [words.total]), el('span', '', [`${count} ${words.items}`])]),
+  ]);
+  node.dataset.paste = '';
+  return node;
+}
+
+// Certification as a movie ticket stub (SPEC.md 5.10). The right end is a tear-off strip.
+export function ticketStub(name: string, score: string, date: string, serial: number): HTMLElement {
+  const no = `No.${String(serial).padStart(3, '0')}`;
+  const node = el('li', 'stub', [
+    el('div', 'stub__main', [
+      hidden(el('p', 'stub__admit label', [content.frames.ticket.admit])),
+      el('h3', 'stub__name', [name]),
+      el('p', 'stub__score', [score]),
+      el('p', 'stub__date label', [date]),
+    ]),
+    hidden(el('div', 'stub__tear label', [no])),
+  ]);
+  node.dataset.paste = '';
+  return node;
 }
