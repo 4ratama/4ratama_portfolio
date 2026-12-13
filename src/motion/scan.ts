@@ -1,6 +1,6 @@
 // Scan line (SPEC.md 6.2.3): a thin lime line runs down over photos and videos as they scroll
 // through the screen, and back up when scrolling back. Just around the line the image is
-// shifted sideways a few px. Built with CSS and DOM to keep the page at two WebGL contexts.
+// shifted sideways a few px. Built with CSS and DOM, so it adds no WebGL context.
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
