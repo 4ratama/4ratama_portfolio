@@ -1,0 +1,118 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-padding-top: var(--header-height);
+}
+
+body {
+  margin: 0;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  line-height: 1.8;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol {
+  margin: 0;
+}
+
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+
+a {
+  color: inherit;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-blue);
+  outline-offset: 2px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Label: written as "About — 01", shown uppercase (SPEC.md 4.3) */
+.label {
+  font-family: var(--font-label);
+  font-size: var(--text-label);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+/* Outline text: stroke only, no fill (SPEC.md 4.1) */
+.outline-text {
+  font-family: var(--font-display);
+  font-size: var(--text-outline);
+  line-height: 0.9;
+  color: transparent;
+  -webkit-text-stroke: 1px var(--color-ink);
+  user-select: none;
+}
+
+.outline-text--white {
+  -webkit-text-stroke-color: var(--color-white);
+}
+
+/* Background patterns (SPEC.md 4.1.1) */
+.pattern-grid {
+  background-color: var(--color-paper);
+  background-image:
+    linear-gradient(var(--color-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--color-grid) 1px, transparent 1px);
+  background-size: var(--grid-size) var(--grid-size);
+}
+
+.pattern-dots {
+  background-color: var(--color-pink);
+  background-image: radial-gradient(var(--color-white) 1.5px, transparent 2px);
+  background-size: 10px 10px;
+}
+
+.pattern-stripe {
+  background-color: var(--color-blue);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent 0 14px,
+    var(--color-ink) 14px 15px
+  );
+}
+
+.pattern-ruled {
+  background-color: var(--color-paper-light);
+  background-image: linear-gradient(var(--color-grid) 1px, transparent 1px);
+  background-size: 100% 32px;
+}
+
+/* Paper sheet that holds body text. Nothing overlaps it (SPEC.md 4.4). */
+.sheet {
+  position: relative;
+  max-width: 560px;
+  padding: var(--space-5) var(--space-4);
+  background: var(--color-paper-light);
+  border: var(--line);
+}

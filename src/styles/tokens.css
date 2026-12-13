@@ -1,0 +1,41 @@
+/* Design tokens. Use only these variables for colors and fonts (SPEC.md 4.2, 4.3). */
+:root {
+  /* Colors: the 8 colors from SPEC.md 4.2. No other colors. */
+  --color-paper: #efe8d8;
+  --color-paper-light: #f7f3ea;
+  --color-ink: #151515;
+  --color-grid: #d6cdb8;
+  --color-pink: #ff3ea5;
+  --color-lime: #c6ff3d;
+  --color-blue: #3d6bff;
+  --color-white: #ffffff;
+
+  /* Fonts: Latin-only faces fall back to Zen Kaku Gothic New for Japanese. */
+  --font-display: 'Archivo Black', 'Zen Kaku Gothic New', sans-serif;
+  --font-label: 'Space Mono', 'Zen Kaku Gothic New', monospace;
+  --font-body: 'Zen Kaku Gothic New', sans-serif;
+  --font-accent: 'Shippori Mincho B1', serif;
+
+  /* Spacing */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 16px;
+  --space-4: 24px;
+  --space-5: 40px;
+  --space-6: 64px;
+  --space-7: 96px;
+
+  /* Lines */
+  --line: 1px solid var(--color-ink);
+  --line-dashed: 1px dashed var(--color-ink);
+
+  /* Type sizes (body is at least 13px on phones, SPEC.md 4.4) */
+  --text-label: 12px;
+  --text-body: 15px;
+  --text-catch: clamp(22px, 6vw, 36px);
+  --text-heading: clamp(28px, 8vw, 56px);
+  --text-outline: clamp(72px, 24vw, 220px);
+
+  --grid-size: 24px;
+  --header-height: 72px;
+}
