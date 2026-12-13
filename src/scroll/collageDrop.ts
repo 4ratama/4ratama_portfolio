@@ -46,8 +46,8 @@ export function initCollageDrop(hero: HTMLElement, collage: HeroCollage, onRevea
 
   falling.forEach((piece, i) => {
     const { x, rotation } = drift(i);
-    // Far enough to leave the board from any height.
-    tl.to(piece, { y: 1300, x, rotation }, i * 0.28);
+    // Far enough to leave the screen from any height, at any board scale.
+    tl.to(piece, { y: () => collage.fallDistance(), x, rotation }, i * 0.28);
   });
   // The colour fields go last, uncovering the diorama.
   tl.to(collage.backdrop, { autoAlpha: 0, duration: 0.8, ease: 'power1.out' }, '>-0.3');
