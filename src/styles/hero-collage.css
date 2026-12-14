@@ -290,9 +290,16 @@
 
 /* ---------- Pieces that landed in a section (SPEC.md 5.2.1) ---------- */
 /* First child of the section, so the section's own content paints over it. */
+.section {
+  isolation: isolate;
+}
+
+/* Behind every heading, text and frame in the section, in front of the pattern canvas (both are
+   z-index -1; the canvas comes first in the DOM). SPEC.md 5.2.1. */
 .travel {
   position: absolute;
   inset: 0;
+  z-index: -1;
   pointer-events: none;
 }
 

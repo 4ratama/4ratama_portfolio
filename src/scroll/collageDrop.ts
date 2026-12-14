@@ -21,7 +21,8 @@ function noise(index: number, salt: number): number {
   return (v - Math.floor(v)) * 2 - 1;
 }
 
-export function initCollageDrop(hero: HTMLElement, collage: HeroCollage, onRevealed: () => void): void {
+// Returns a function that snaps the drop to the current scroll position at once, skipping the scrub.
+export function initCollageDrop(hero: HTMLElement, collage: HeroCollage, onRevealed: () => void): () => void {
   // Front first: the last piece in the stacking order falls first.
   const falling = [...collage.pieces].reverse();
   const perBatch = Math.ceil(falling.length / BATCHES);
@@ -67,4 +68,12 @@ export function initCollageDrop(hero: HTMLElement, collage: HeroCollage, onRevea
   // Paper, colour fields and lines fade last, uncovering the diorama.
   tl.to(collage.backdrop, { autoAlpha: 0, duration: 0.8, ease: 'power1.out' }, '>-0.2');
   tl.set(collage.root, { visibility: 'hidden' });
+
+  return () => {
+    const trigger = tl.scrollTrigger;
+    if (!trigger) return;
+    trigger.update();
+    trigger.getTween()?.progress(1);
+    tl.progress(trigger.progress);
+  };
 }

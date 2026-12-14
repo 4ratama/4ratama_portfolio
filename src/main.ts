@@ -437,14 +437,26 @@ ScrollTrigger.clearScrollMemory('manual');
 
 void Promise.all([diorama, loader.done]).then(([hero]) => {
   if (!location.hash) window.scrollTo(0, 0);
+  let syncDrop = () => {};
   if (reducedMotion) {
     hero.start();
   } else {
     // The diorama plays its intro once the collage has fallen away (SPEC.md 5.2.1).
-    initCollageDrop(heroNode, heroCollage, () => hero.start());
+    syncDrop = initCollageDrop(heroNode, heroCollage, () => hero.start());
   }
   // Scrolling was locked while loading, so positions may need recalculating.
   ScrollTrigger.refresh();
+  // iOS may still hold the restored position for a frame: go to the top again, re-measure, and
+  // snap the drop to where the page really is (SPEC.md 5.2.1).
+  const backToTop = () => {
+    if (!location.hash) window.scrollTo(0, 0);
+    ScrollTrigger.refresh();
+    syncDrop();
+  };
+  requestAnimationFrame(() => requestAnimationFrame(backToTop));
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted) backToTop();
+  });
   initScramble();
   initTyping();
 }).catch((error: unknown) => console.error(error));
