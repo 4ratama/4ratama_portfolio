@@ -1,4 +1,5 @@
 // Entry point. Modules are initialized here.
+
 import './styles/tokens.css';
 import './styles/base.css';
 import './styles/sections.css';
@@ -429,7 +430,13 @@ const diorama = loader.track(
   ),
 );
 
+// Always open at the top, with the hero collage whole: the browser's scroll restoration would
+// otherwise reopen the page halfway through the drop (SPEC.md 5.2.1). ScrollTrigger keeps its own
+// copy of the setting, so it is set through ScrollTrigger. Links to a section still work.
+ScrollTrigger.clearScrollMemory('manual');
+
 void Promise.all([diorama, loader.done]).then(([hero]) => {
+  if (!location.hash) window.scrollTo(0, 0);
   if (reducedMotion) {
     hero.start();
   } else {
