@@ -143,12 +143,12 @@ export const content = {
       { type: 'circle', x: 1000, y: -10, size: 390, color: 'pink' },
       { type: 'circle', x: 30, y: 70, size: 360, color: 'lime' },
       // Big buildings stand on the same ground line (y = 830, under the band).
-      { type: 'piece', goto: { section: 'history', top: 4, right: 8, size: 170, rot: -3 }, file: 'collage-tokyo-tower.webp', x: -190, y: -40, w: 495, flip: true, tone: 'vivid' },
+      { type: 'piece', goto: { section: 'about', top: 4, right: 8, size: 170, rot: -3 }, file: 'collage-tokyo-tower.webp', x: -190, y: -40, w: 495, flip: true, tone: 'vivid' },
       { type: 'piece', goto: { section: 'works', top: 6, right: 10, size: 140, rot: 5 }, file: 'collage-eiffel-night.webp', x: 300, y: 40, w: 314 },
       { type: 'piece', goto: { section: 'contact', top: 48, right: 2, size: 220, rot: 6 }, file: 'collage-palm.webp', x: 1180, y: 90, w: 424, rot: 4 },
-      { type: 'piece', goto: { section: 'history', top: 74, right: 12, size: 190, rot: 0 }, file: 'collage-globe.webp', x: 495, y: 30, w: 450 },
+      { type: 'piece', goto: { section: 'certifications', top: 74, right: 12, size: 190, rot: 0 }, file: 'collage-globe.webp', x: 495, y: 30, w: 450 },
       { type: 'piece', goto: { section: 'contact', top: 30, right: 18, size: 140, rot: -10 }, file: 'collage-moon-hand.webp', x: 880, y: 22, w: 125, rot: -8 },
-      { type: 'piece', goto: { section: 'history', top: 48, right: 2, size: 280, rot: 4 }, file: 'collage-torii.webp', x: 110, y: 530, w: 536 },
+      { type: 'piece', goto: { section: 'strengths', top: 48, right: 2, size: 280, rot: 4 }, file: 'collage-torii.webp', x: 110, y: 530, w: 536 },
       { type: 'piece', goto: { section: 'strengths', top: 38, right: 12, size: 190, rot: 5 }, file: 'collage-moai.webp', x: 230, y: 410, w: 274, rot: -2 },
       { type: 'piece', goto: { section: 'certifications', top: 6, right: 4, size: 210, rot: 4 }, file: 'collage-nike.webp', x: 890, y: 40, w: 381, rot: 4 },
       {
@@ -199,7 +199,7 @@ export const content = {
     { file: 'collage-ship-a.webp', goto: { section: 'skills', top: 40, right: 20, size: 260, rot: 3 } },
     { file: 'collage-seal.webp', goto: { section: 'skills', top: 10, right: 52, size: 200, rot: -6 } },
     { file: 'collage-jellyfish.webp', goto: { section: 'certifications', top: 40, right: 26, size: 190, rot: 4 } },
-    { file: 'collage-parliament.webp', goto: { section: 'history', top: 40, right: 22, size: 300, rot: -3 } },
+    { file: 'collage-parliament.webp', goto: { section: 'now', top: 40, right: 22, size: 300, rot: -3 } },
     { file: 'collage-supertree.webp', goto: { section: 'works', top: 40, right: 24, size: 180, rot: -5 } },
     { file: 'collage-crucifix.webp', goto: { section: 'works', top: 4, right: 52, size: 130, rot: 6 } },
     { file: 'collage-straw-hat.webp', goto: { section: 'making', top: 40, right: 30, size: 230, rot: -4 } },
@@ -211,38 +211,78 @@ export const content = {
   sections: {
     about: {
       title: 'About',
-      catch: { ja: 'ここにキャッチコピーが入ります。', en: 'Catchphrase goes here.' },
+      catch: { ja: '大阪から世界へ。', en: 'From Osaka to the world.' },
       body: {
-        ja: '紹介文の1行目が入ります。\n紹介文の2行目が入ります。\n紹介文の3行目が入ります。',
-        en: 'First line of the introduction.\nSecond line of the introduction.\nThird line of the introduction.',
+        ja: '三度の飯より旅が好きな、情報系専攻の大学2年生です。\n大阪を拠点に、これまで9か国を訪れてきました。\n旅で得た広い視野と多様な価値観を持って、課題に取り組んでいます。',
+        en: 'A second-year information science student who loves travel more than anything.\nBased in Osaka, I have visited nine countries so far.\nI take on problems with the wide view and varied values that travel has given me.',
       },
     },
     strengths: {
       title: 'Strengths',
-      items: [1, 2, 3].map((n) => ({
-        heading: `STRENGTH ${n}`,
-        description: { ja: `強み${n}の説明が入ります。`, en: `Description of strength ${n}.` },
-        basis: { ja: `根拠${n}`, en: `Basis ${n}` },
-      })),
+      items: [
+        {
+          heading: 'GLOBAL MINDSET',
+          description: {
+            ja: '幼い頃からアメリカ・カナダ・オーストラリア出身の先生と英語で話してきました。9か国を訪れた経験から、物事を国際的な視点で捉えます。',
+            en: 'I have spoken English with teachers from the US, Canada and Australia since I was small. Visiting nine countries taught me to look at things from an international point of view.',
+          },
+          basis: { ja: '英検1級・TOEIC 900点以上・9か国', en: 'EIKEN Grade 1 · TOEIC 900+ · 9 countries' },
+        },
+        {
+          heading: 'TEAMWORK',
+          description: {
+            ja: '中学はテニス部、高校はゴルフ部で、先輩後輩との関わり方や仲間との連携を学びました。大学ではよさこいサークルで団体の運営や振付の指揮を担当し、個人としてだけでなく、団体としての結束と円滑さを大切にしています。',
+            en: 'Tennis in junior high and golf in high school taught me how to work with seniors, juniors and teammates. In my university yosakoi dance club I help run the group and lead choreography, valuing the unity of the team as much as my own part.',
+          },
+          basis: { ja: '運動部6年・よさこいサークルの運営と振付', en: '6 years of school sports · running a dance club' },
+        },
+        {
+          heading: 'SELF-DRIVEN LEARNING',
+          description: {
+            ja: 'AIが発達した今も、基礎を自分で理解し、コードを読んで保守性まで考えることを徹底しています。そのうえでAIを道具として共同で開発し、情報の知識に経済や国際的な視点を掛け合わせて考えます。',
+            en: 'Even with today\'s AI, I make sure I understand the basics myself, read the code and think about maintainability. On that footing I build together with AI as a tool, combining computing with economic and international perspectives.',
+          },
+          basis: { ja: '基礎の理解・コードの保守性・AIとの共同開発', en: 'Fundamentals · maintainable code · building with AI' },
+        },
+      ],
     },
-    // Receipt of skills (SPEC.md 5.9). Level is 1–5.
+    // Receipt of skills (SPEC.md 5.9). Level is 1–5, in steps of 0.5.
     skills: {
       title: 'Skills',
       groups: [
-        { name: 'WEB', items: [{ name: 'SKILL A', level: 4 }, { name: 'SKILL B', level: 3 }, { name: 'SKILL C', level: 3 }] },
-        { name: 'PROGRAMMING', items: [{ name: 'SKILL D', level: 3 }, { name: 'SKILL E', level: 2 }] },
-        { name: 'TOOLS', items: [{ name: 'SKILL F', level: 4 }, { name: 'SKILL G', level: 3 }] },
+        {
+          name: 'LANGUAGES',
+          items: [
+            { name: 'HTML / CSS', level: 4 },
+            { name: 'JAVASCRIPT', level: 4 },
+            { name: 'TYPESCRIPT', level: 4 },
+            { name: 'JAVA', level: 4 },
+            { name: 'C', level: 4 },
+            { name: 'PYTHON', level: 4 },
+            { name: 'C#', level: 3 },
+          ],
+        },
+        {
+          name: 'TOOLS',
+          items: [
+            { name: 'GIT / GITHUB', level: 4.5 },
+            { name: 'UNITY', level: 4 },
+            { name: 'CANVA', level: 4 },
+            { name: 'THREE.JS', level: 2.5 },
+            { name: 'GSAP', level: 2.5 },
+          ],
+        },
       ],
     },
     // Ticket stubs (SPEC.md 5.10)
     certifications: {
       title: 'Certifications',
-      items: [1, 2, 3].map((n) => ({
-        name: `CERTIFICATE ${n}`,
-        score: { ja: `級・スコア${n}`, en: `Grade / score ${n}` },
-        date: '20XX.XX',
-      })),
+      items: [
+        { name: 'EIKEN', score: { ja: '1級', en: 'Grade 1' }, date: '2023.12' },
+        { name: 'TOEIC L&R', score: { ja: '900点以上', en: '900+' }, date: '2023.12' },
+      ],
     },
+    // Hidden for now (SPEC.md 5.5): not in the page order or the contents list.
     history: {
       title: 'History',
       items: [
@@ -253,7 +293,8 @@ export const content = {
     },
     works: {
       title: 'Works',
-      // Each work opens as a case study (SPEC.md 5.6). Leave `links` empty when there is nothing public.
+      // Placeholders for now. Each work opens as a case study (SPEC.md 5.6).
+      // Leave `links` empty when there is nothing public.
       items: [1, 2, 3].map((n) => ({
         title: `WORK ${String(n).padStart(2, '0')}`,
         summary: { ja: `作品${n}の概要が入ります。`, en: `Summary of work ${n}.` },
@@ -300,15 +341,26 @@ export const content = {
     // Two camera feeds: what is on now, and what comes next (SPEC.md 5.12)
     now: {
       title: 'Now / Next',
-      now: [1, 2].map((n) => ({ ja: `今取り組んでいること${n}`, en: `Current focus ${n}` })),
-      next: [1, 2].map((n) => ({ ja: `これからの目標${n}`, en: `Next goal ${n}` })),
+      now: [
+        { ja: '簿記3級の勉強', en: 'Studying for the Bookkeeping Grade 3 exam' },
+        { ja: '基本情報技術者試験の勉強', en: 'Studying for the Fundamental IT Engineer Exam' },
+        { ja: 'G検定の勉強', en: 'Studying for the JDLA Deep Learning for General exam' },
+      ],
+      next: [
+        { ja: 'TOEIC 990点', en: 'A full 990 on the TOEIC' },
+        { ja: 'オーストラリア短期留学（2027年1月）', en: 'Short-term study in Australia (January 2027)' },
+      ],
     },
     contact: {
       title: 'Contact',
-      lead: { ja: '連絡先が入ります。', en: 'Contact details go here.' },
+      lead: {
+        ja: 'インターンや研究、制作のご相談など、お気軽にご連絡ください。',
+        en: 'Feel free to get in touch about internships, research or projects.',
+      },
+      // Add SNS links here later, in the same shape.
       links: [
-        { label: 'MAIL', href: '#' },
-        { label: 'GITHUB', href: '#' },
+        { label: 'MAIL', href: 'mailto:example@gmail.com' },
+        { label: 'GITHUB', href: 'https://github.com/4ratama' },
       ],
     },
   },
