@@ -40,7 +40,8 @@ const lang: Lang = 'ja';
 const t = (text: Text) => text[lang];
 
 // Page order (SPEC.md 3). Labels are numbered in this order.
-const order: SectionId[] = ['about', 'strengths', 'skills', 'certifications', 'history', 'works', 'making', 'now', 'contact'];
+// History is hidden for now (SPEC.md 5.5).
+const order: SectionId[] = ['about', 'strengths', 'skills', 'certifications', 'works', 'making', 'now', 'contact'];
 
 // Background per section (SPEC.md 4.1.1). `dark` switches outline text to white.
 // `gl` is the shader pattern that replaces the CSS one when WebGL runs (SPEC.md 6.1.1).

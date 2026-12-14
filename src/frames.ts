@@ -90,7 +90,7 @@ export function filmStrip(frames: HTMLElement[], horizontal = false, tagName = '
   return el(tagName, `film${horizontal ? ' film--horizontal' : ''} ${className}`.trim(), [edge, ...frames]);
 }
 
-// Skills receipt (SPEC.md 5.9): items with a 5-step level, and a total line.
+// Skills receipt (SPEC.md 5.9): items with a 5-step level (half steps allowed), and a total line.
 export interface SkillGroup {
   name: string;
   items: { name: string; level: number }[];
@@ -104,7 +104,10 @@ export function receipt(groups: SkillGroup[], lang: Lang): HTMLElement {
   const blocks = groups.map((group) => {
     const rows = group.items.map((item) => {
       count++;
-      const bar = '■'.repeat(item.level) + '□'.repeat(LEVEL_STEPS - item.level);
+      // Half steps show as ◧ (SPEC.md 5.9).
+      const full = Math.floor(item.level);
+      const half = item.level - full >= 0.5 ? 1 : 0;
+      const bar = '■'.repeat(full) + '◧'.repeat(half) + '□'.repeat(LEVEL_STEPS - full - half);
       const level = el('span', 'receipt__level', [
         hidden(el('span', '', [bar])),
         // Screen readers get the level as words, not squares.
