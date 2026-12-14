@@ -229,20 +229,20 @@ export const content = {
           basis: { ja: '高2で英検1級・TOEIC 900点以上・大学での英語登壇・9か国', en: 'EIKEN Grade 1 & TOEIC 900+ in high school · English talk at a university · 9 countries' },
         },
         {
-          heading: 'TEAMWORK',
-          description: {
-            ja: '中学はテニス部、高校はゴルフ部で、先輩後輩との関わり方や仲間との連携を学びました。大学ではよさこいサークルで団体の運営や振付の指揮を担当し、個人としてだけでなく、団体としての結束と円滑さを大切にしています。',
-            en: 'Tennis in junior high and golf in high school taught me how to work with seniors, juniors and teammates. In my university yosakoi dance club I help run the group and lead choreography, valuing the unity of the team as much as my own part.',
-          },
-          basis: { ja: '運動部6年・よさこいサークルの運営と振付', en: '6 years of school sports · running a dance club' },
-        },
-        {
           heading: 'SELF-DRIVEN LEARNING',
           description: {
             ja: 'AIが発達した今も、基礎を自分で理解し、コードを読んで保守性まで考えることを徹底しています。そのうえでAIを道具として共同で開発し、情報の知識に経済や国際的な視点を掛け合わせて考えます。',
             en: 'Even with today\'s AI, I make sure I understand the basics myself, read the code and think about maintainability. On that footing I build together with AI as a tool, combining computing with economic and international perspectives.',
           },
           basis: { ja: '基礎の理解・コードの保守性・AIとの共同開発', en: 'Fundamentals · maintainable code · building with AI' },
+        },
+        {
+          heading: 'TEAMWORK',
+          description: {
+            ja: '中学はテニス部、高校はゴルフ部で、先輩後輩との関わり方や仲間との連携を学びました。大学ではよさこいサークルで団体の運営や振付の指揮を担当し、個人としてだけでなく、団体としての結束と円滑さを大切にしています。',
+            en: 'Tennis in junior high and golf in high school taught me how to work with seniors, juniors and teammates. In my university yosakoi dance club I help run the group and lead choreography, valuing the unity of the team as much as my own part.',
+          },
+          basis: { ja: '運動部6年・よさこいサークルの運営と振付', en: '6 years of school sports · running a dance club' },
         },
       ],
     },
