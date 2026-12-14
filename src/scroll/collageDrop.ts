@@ -9,8 +9,9 @@ gsap.registerPlugin(ScrollTrigger);
 
 // About this many batches fall one after another.
 const BATCHES = 6;
-// Scroll distance per batch, in px.
-const STEP = 160;
+// Scroll distance per batch: 160px, or 30% of the screen height when that is larger, so one swipe
+// on a phone does not drop everything at once.
+const step = () => Math.max(160, window.innerHeight * 0.3);
 // How far through the timeline the diorama starts its intro.
 const REVEAL_AT = 0.92;
 
@@ -32,7 +33,7 @@ export function initCollageDrop(hero: HTMLElement, collage: HeroCollage, onRevea
     scrollTrigger: {
       trigger: hero,
       start: 'top top',
-      end: () => `+=${batches * STEP + 120}`,
+      end: () => `+=${batches * step() + 120}`,
       pin: true,
       // The pin adds scroll space at the top of the page, so it must be measured before the
       // triggers further down (they were created earlier).
