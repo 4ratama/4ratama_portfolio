@@ -223,10 +223,10 @@ export const content = {
         {
           heading: 'GLOBAL MINDSET',
           description: {
-            ja: '幼い頃からアメリカ・カナダ・オーストラリア出身の先生と英語で話してきました。9か国を訪れた経験から、物事を国際的な視点で捉えます。',
-            en: 'I have spoken English with teachers from the US, Canada and Australia since I was small. Visiting nine countries taught me to look at things from an international point of view.',
+            ja: '高校2年で英検1級、TOEIC 900点以上。幼い頃からアメリカ・カナダ・オーストラリア出身の講師と英語で話し、机に向かう英語ではなく、聞いて話して伝える実践的な英語を身につけてきました。高校では教員の推薦を受け、大学の壇上でTED形式の英語プレゼンテーションを行いました。留学生や現地校の学生、外国籍の友人との交流、そしてアジア・北米・オセアニア・ヨーロッパの9か国を訪れた経験が、物事を一つの国の常識だけで判断しない視点になっています。',
+            en: 'EIKEN Grade 1 and a TOEIC score above 900 in my second year of high school. Having spoken English with teachers from the US, Canada and Australia since childhood, I learned English to listen, speak and get things across, not just for desk exams. In high school my teachers recommended me to give a TED-style English talk on stage at a university. Exchanges with international students, students at schools abroad and friends from other countries, and visits to nine countries across Asia, North America, Oceania and Europe, have taught me not to judge things by one country\'s common sense.',
           },
-          basis: { ja: '英検1級・TOEIC 900点以上・9か国', en: 'EIKEN Grade 1 · TOEIC 900+ · 9 countries' },
+          basis: { ja: '高2で英検1級・TOEIC 900点以上・大学での英語登壇・9か国', en: 'EIKEN Grade 1 & TOEIC 900+ in high school · English talk at a university · 9 countries' },
         },
         {
           heading: 'TEAMWORK',
@@ -263,13 +263,23 @@ export const content = {
           ],
         },
         {
+          name: 'FRAMEWORKS',
+          items: [
+            { name: 'REACT', level: 4 },
+            { name: 'VITE', level: 4 },
+            { name: 'ELECTRON', level: 3 },
+            { name: 'THREE.JS', level: 2.5 },
+            { name: 'GSAP', level: 2.5 },
+          ],
+        },
+        {
           name: 'TOOLS',
           items: [
             { name: 'GIT / GITHUB', level: 4.5 },
             { name: 'UNITY', level: 4 },
             { name: 'CANVA', level: 4 },
-            { name: 'THREE.JS', level: 2.5 },
-            { name: 'GSAP', level: 2.5 },
+            { name: 'DOCKER', level: 3 },
+            { name: 'LINUX', level: 3 },
           ],
         },
       ],
