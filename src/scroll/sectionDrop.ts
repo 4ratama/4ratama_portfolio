@@ -91,9 +91,10 @@ class SectionWorld {
 
     this.pieces = els.map((el, i) => {
       const { w, h } = sizes[i];
-      const right = Number(el.dataset.right ?? 20) / 100;
-      // Centre lands near the piece's spot from the right edge, kept inside the walls.
-      const x = Math.min(this.width - w / 2, Math.max(w / 2, this.width * (1 - right) - w / 2));
+      // Spread evenly across the whole width with a little jitter, kept inside the walls.
+      const jitter = (Math.sin((i + 1) * 12.9898) * 43758.5453) % 1;
+      const slot = this.width * ((i + 0.5) / els.length) + jitter * this.width * 0.08;
+      const x = Math.min(this.width - w / 2, Math.max(w / 2, slot));
       // Staggered heights above the section, so they fall one after another.
       const y = -h - 120 - i * 220;
       const body = world.createDynamicBody({

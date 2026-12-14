@@ -301,13 +301,13 @@
   position: absolute;
   top: var(--top);
   right: var(--right);
-  width: var(--size);
+  /* Large enough to overflow the screen with pieces (SPEC.md 5.2.1). */
+  width: min(calc(var(--size) * 1.6), 30vw);
 }
 
-/* Phones: smaller */
 @media (max-width: 767px) {
   .travel__piece {
-    width: min(var(--size), 30vw);
+    width: min(calc(var(--size) * 1.6), 45vw);
   }
 }
 
